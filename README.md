@@ -120,7 +120,7 @@ Release builds are signed only when a `keystore.properties` file is present at t
 
 ### Building the code library
 
-The two binary library packs (`app/src/main/assets/irdb/buttons.pack` and `ac.pack`) are build products and are not stored in the repository. The pipelines download the source databases and build them (Python 3, standard library only):
+The two binary library packs (`app/src/main/assets/irdb/buttons.pack` and `ac.pack`) are build products and are not stored in the repository. The pipelines download the source databases and build them. They need Python 3 (standard library only), `curl`, and the [GitHub CLI](https://cli.github.com) signed in, which is used to fetch the source repositories:
 
 ```sh
 python3 -I tools/pipeline/buttons/build.py all    # TVs, boxes, audio, projectors, fans

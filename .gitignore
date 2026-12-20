@@ -36,7 +36,6 @@ tools/pipeline/**/work/
 tools/pipeline/ac-gen/out/*
 !tools/pipeline/ac-gen/out/REPORT.md
 tools/pipeline/buttons-audit/
-tools/pipeline/ac-audit/
 tools/pipeline/appkeys-research/
 
 # IR code library packs are build products of the pipelines (see README, "Building the code library")

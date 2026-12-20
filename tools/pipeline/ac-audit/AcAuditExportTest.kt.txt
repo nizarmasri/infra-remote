@@ -1,0 +1,127 @@
+package audit
+
+import app.infra.core.AcMode
+import app.infra.core.AcRemote
+import app.infra.core.DeviceCategory
+import app.infra.core.RawCommand
+import app.infra.lib.ac.AcLibrary
+import app.infra.lib.ac.TableAcRemote
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import java.io.File
+import java.io.OutputStreamWriter
+import java.io.RandomAccessFile
+import java.nio.channels.FileChannel
+import java.security.MessageDigest
+import java.util.zip.GZIPOutputStream
+
+/**
+ * THROWAWAY (data audit, docs/review/ac-data-audit.md). Exports every stateful AC code set of a
+ * frozen copy of the pack (build/audit/ac.pack) as gzip JSON Lines for the Python audit in
+ * tools/pipeline/ac-audit/. Skipped unless that copy exists. Delete after the audit.
+ */
+class AcAuditExportTest {
+
+    private fun q(s: String): String {
+        val sb = StringBuilder("\"")
+        for (c in s) when {
+            c == '"' -> sb.append("\\\"")
+            c == '\\' -> sb.append("\\\\")
+            c == '\n' -> sb.append("\\n")
+            c < ' ' -> sb.append(String.format("\\u%04x", c.code))
+            else -> sb.append(c)
+        }
+        return sb.append('"').toString()
+    }
+
+    private fun num(f: Float): String = if (f == f.toInt().toFloat()) f.toInt().toString() else f.toString()
+
+    @Test
+    fun exportPack() {
+        val pack = File("build/audit/ac.pack")
+        assumeTrue(pack.isFile)
+        val bytes = pack.readBytes()
+        val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        val lib = RandomAccessFile(pack, "r").use { raf -> AcLibrary(raf.channel.map(FileChannel.MapMode.READ_ONLY, 0, raf.length())) }
+
+        // brand entries
+        val entriesByHash = LinkedHashMap<String, MutableList<String>>()
+        val entryOut = OutputStreamWriter(GZIPOutputStream(File("build/audit/entries.jsonl.gz").outputStream()), Charsets.UTF_8)
+        entryOut.write("{\"sha256\":${q(sha)},\"bytes\":${bytes.size}}\n")
+        for (b in lib.brands(DeviceCategory.AC)) {
+            val infos = lib.codesets(DeviceCategory.AC, b.id)
+            for ((rank, info) in infos.withIndex()) {
+                val hash = info.ref.substringAfter('/')
+                val line = "{\"brand\":${q(b.id)},\"brandName\":${q(b.name)},\"popularity\":${b.popularity}," +
+                    "\"rank\":${rank + 1},\"of\":${infos.size},\"ref\":${q(info.ref)},\"hash\":${q(hash)}," +
+                    "\"title\":${q(info.title)},\"stateful\":${info.stateful},\"keyCount\":${info.keyCount}," +
+                    "\"models\":[${info.models.joinToString(",") { q(it) }}]}"
+                entryOut.write(line + "\n")
+                entriesByHash.getOrPut(hash) { ArrayList() }.add(info.ref)
+            }
+        }
+        entryOut.close()
+
+        val out = OutputStreamWriter(GZIPOutputStream(File("build/audit/codesets.jsonl.gz").outputStream()), Charsets.UTF_8)
+        out.write("{\"sha256\":${q(sha)},\"bytes\":${bytes.size}}\n")
+        var sets = 0
+        var states = 0
+        for ((hash, refs) in entriesByHash) {
+            val d = lib.load(DeviceCategory.AC, refs.first())
+            if (d !is AcRemote) continue
+            val t = d as TableAcRemote
+            // the same content hash must give the same remote under every brand
+            for (r in refs.drop(1)) {
+                val o = lib.snapshot(DeviceCategory.AC, r).let { lib.restore(DeviceCategory.AC, it) } as TableAcRemote
+                check(o.allStates() == t.allStates()) { "content differs for $hash" }
+            }
+            val frames = ArrayList<IntArray>()
+            val index = HashMap<List<Int>, Int>()
+            fun fid(c: RawCommand): Int {
+                check(c.repeat == null) { "repeat frame in $hash" }
+                val k = c.first.toList()
+                return index.getOrPut(k) { frames.add(c.first); frames.size - 1 }
+            }
+            val carrier = (t.commandFor(t.defaultState) as RawCommand).carrierHz
+            val off = fid(t.commandFor(t.defaultState.copy(power = false)) as RawCommand)
+            val pon = t.powerOnCommand()?.let { fid(it) } ?: -1
+            val pcOn = t.powerCommand(true, t.defaultState) as RawCommand
+            val pcOff = t.powerCommand(false, t.defaultState) as RawCommand
+            val pcOnId = fid(pcOn)
+            val pcOffId = fid(pcOff)
+            val defId = fid(t.commandFor(t.defaultState) as RawCommand)
+            val sb = StringBuilder()
+            sb.append("{\"hash\":${q(hash)},\"refs\":[${refs.joinToString(",") { q(it) }}]")
+            sb.append(",\"carrier\":$carrier,\"fahrenheit\":${t.fahrenheit},\"min\":${num(t.minTemperature)},\"max\":${num(t.maxTemperature)},\"step\":${num(t.temperatureStep)}")
+            sb.append(",\"modes\":[${t.modes.joinToString(",") { q(it.id) }}]")
+            sb.append(",\"fans\":[${t.fans.joinToString(",") { q(it) }}],\"swings\":[${t.swings.joinToString(",") { q(it) }}]")
+            sb.append(",\"axes\":{")
+            sb.append(t.modes.joinToString(",") { m: AcMode ->
+                val a = t.axesOf(m)!!
+                "${q(m.id)}:[${a.first},${a.second},${a.third}]"
+            })
+            sb.append("}")
+            val ds = t.defaultState
+            sb.append(",\"default\":[${q(ds.mode.id)},${q(ds.fan)},${q(ds.swing)},${num(ds.temperature)},$defId]")
+            sb.append(",\"off\":$off,\"powerOn\":$pon,\"pcOn\":$pcOnId,\"pcOff\":$pcOffId")
+            sb.append(",\"states\":[")
+            var first = true
+            for (s in t.allStates()) {
+                val a = t.axesOf(s.mode)!!
+                val c = t.commandFor(s) as RawCommand
+                val f = fid(c)
+                if (!first) sb.append(',')
+                first = false
+                sb.append("[${q(s.mode.id)},${q(if (a.first) s.fan else "")},${q(if (a.second) s.swing else "")},${if (a.third) num(s.temperature) else "null"},$f]")
+                states++
+            }
+            sb.append("],\"frames\":[")
+            sb.append(frames.joinToString(",") { "[" + it.joinToString(",") + "]" })
+            sb.append("]}\n")
+            out.write(sb.toString())
+            sets++
+        }
+        out.close()
+        println("AUDIT export: pack $sha, $sets stateful code sets, $states states")
+    }
+}
