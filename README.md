@@ -82,7 +82,7 @@ Bundled with the app, searchable offline:
 | Soundbar and audio | 277 | 897 |
 | Fan | 195 | 428 |
 | Projector | 120 | 301 |
-| Air conditioner | about 390 | about 870 |
+| Air conditioner | 394 | 871 |
 
 The library is built from open community databases (see [Credits](#credits-and-data-sources)) by the pipelines in [`tools/pipeline`](tools/pipeline). They merge duplicate remotes, map thousands of inconsistent key names onto one vocabulary, cross-check codes between sources and rank each brand's most likely remote first.
 

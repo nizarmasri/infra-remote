@@ -467,7 +467,7 @@ def _audit_section(stats, sets, brands):
             rounds = json.load(f).get("rounds", [])
         if rounds:
             L.append("Follow-up rounds (the in-build audit re-run on this pipeline's output; its remaining certain "
-                     "findings added as drops): " + "; ".join("%s %s" % (r["label"], r["added"]) for r in rounds) + ".")
+                     "findings and leftover glitch cells added, applied after the class rules): " + "; ".join("%s %s" % (r["label"], r["added"]) for r in rounds) + ".")
             L.append("")
     try:
         base_states = sum(int(r["states"]) for r in audit_mod.read_tsv("tables.tsv", BASELINE))
@@ -476,10 +476,23 @@ def _audit_section(stats, sets, brands):
         L.append("")
     except (OSError, KeyError, ValueError):
         pass
-    L.append("Not applied: glitch frames are not reconstructed (merging pulses under the threshold is the only "
-             "repair; frames still malformed are dropped); dead steps inside one fan/swing slice (e.g. turbo fixed "
-             "at 25 C) cannot be expressed with per-mode axes and stay; heuristic findings change nothing a cell "
-             "sends, they only rank the table lower.")
+    gc = stats.counts.get("structure_glitch_cells", 0)
+    L.append("Glitches: pulses under 0.6 x the data mark (0.55 x the data space) are merged into their neighbours "
+             "where the threshold decoder reads the table%s; the cell is kept if its frame then has the table's "
+             "layout, else it is dropped as a layout outlier; a spike the audit still finds after the merge "
+             "drops the cell (follow-up round). No other reconstruction is attempted." % (
+                 " (%d cells touched)" % gc if gc else ""))
+    L.append("")
+    L.append("Transmit rule: a pattern over 450 ms must split at a gap of at least 10 ms into parts of at most "
+             "450 ms. Simple-remote keys captured as a held button are cut at an inter-section gap (Moretti air "
+             "cooler: 3 keys). SmartIR 1690 (Mitsubishi Heavy, one 160-bit frame of 484 ms, no gap to cut at, not "
+             "a repeated frame) is kept but ranked last in its brands, not repaired.")
+    L.append("")
+    L.append("Not applied: dead steps inside one fan/swing slice (e.g. turbo fixed at 25 C) cannot be expressed "
+             "with per-mode axes and stay; ignored-temperature / forced-axis findings that cover only part of a "
+             "mode stay (counted above); heuristic findings change nothing a cell sends, they only rank the table "
+             "lower (trust class 3): e.g. SmartIR 1501 (Sanyo; 26 cells one degree off by the heuristic) and 1115 "
+             "(Daikin128 toggle; heuristic fan findings) now sit behind the brand's confirmed tables.")
     L.append("")
     trust = res["trust"]
     tc = collections.Counter(x["trust"] for x in trust.values())
@@ -489,9 +502,13 @@ def _audit_section(stats, sets, brands):
                                                        res["summary"]["tiers"]))
     L.append("")
     viol = res["gate"]
-    L.append("Gate (fails the build): off frame equal to a state, two modes sharing a frame, decoded temperature "
-             "not as labelled, a state that switches off or toggles, layout outliers, toggle remotes without a "
-             "power-on frame. Violations not waived: %d." % len(viol))
+    L.append("Gate (fails the build): off frame equal to a state, off frame that decodes as an ON state, two modes "
+             "sharing a frame, decoded temperature not as labelled, a state that switches off or toggles, layout "
+             "outliers (malformed frames), toggle remotes without a power-on frame. Violations not waived: %d. The "
+             "temperature check is the decoder-certain mismatch (a gated protocol decoder reads another "
+             "temperature than the label), not the audit's sequence shape: its shapes (linear with deviations, "
+             "non-injective) flag hundreds of tables with clamped edges or ignored temperatures that send exactly "
+             "what the unit expects." % len(viol))
     if os.path.exists(audit_mod.WAIVERS):
         with open(audit_mod.WAIVERS, encoding="utf-8") as f:
             w = json.load(f).get("waivers", [])

@@ -192,8 +192,14 @@ def add_round(tsv_dir, label):
                 added[op["op"]] += 1
 
     for r in _read(tsv_dir, "dead-frames.tsv"):
-        if r["class"] in ("malformed", "integrity") and _certain(r) and r["cell"] not in ("off", "powerOn"):
+        if r["cell"] in ("off", "powerOn"):
+            continue
+        if r["class"] in ("malformed", "integrity") and _certain(r):
             add(r["source"], {"op": "drop_cell", "cell": r["cell"], "why": "%s: %s" % (r["class"], r["problem"][:90])})
+        elif r["class"] == "glitch":
+            # the audit's fix for this class (always "likely"): merge the spike, else drop the cell;
+            # a glitch the merge left is dropped
+            add(r["source"], {"op": "drop_cell", "cell": r["cell"], "why": "glitch left after the merge: %s" % r["problem"][:80]})
     for r in _read(tsv_dir, "wrong-state.tsv"):
         if _certain(r) and r["class"] in ("sends-off", "command", "mode", "temp", "fan", "swing", "same-frame-mode"):
             if "/" in r["cell"] and "*" not in r["cell"]:
@@ -480,4 +486,8 @@ def _apply(t, stats, ops):
     t["cells"] = [cells[i] for i in keep]
     t["sigs"] = [t["sigs"][0]] + [state_sigs[i] for i in keep] + tail
     stats.count("audit_cells_removed", len(cells) - len(keep))
-    return bool(t["cells"])
+    if not t["cells"]:
+        stats.drop(t["source"], t["sourceRef"], "audit: every state cell is wrong (dropped by the corrections)")
+        led.append(["drop_table", "%s:%s" % (t["source"], t["sourceRef"]), "every state cell dropped", 1])
+        return False
+    return True

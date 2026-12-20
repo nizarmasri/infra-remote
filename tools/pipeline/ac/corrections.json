@@ -11924,6 +11924,20 @@
     "why": "protocol ignores temperature in heat mode (12 cells)",
     "phase": 2,
     "round": "round2"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/2/-/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/quiet/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/1102.json": [
@@ -14197,6 +14211,13 @@
     "op": "drop_cell",
     "cell": "heat/4/-/10",
     "why": "temp-clamped: decoded 16C [23 CB 26 01 00 20 08 00 30 84 00 00 00 00 00 20 00 11]"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/quiet/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/1123.json": [
@@ -15085,6 +15106,13 @@
     "op": "drop_cell",
     "cell": "heat/1/-/17",
     "why": "malformed: structure [18, 17] []"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/1128.json": [
@@ -15731,6 +15759,20 @@
     "op": "drop_cell",
     "cell": "auto/auto/3/31",
     "why": "swing: auto/48, label 3 usually ('middle', 51) [23 CB 26 01 00 20 20 0F 36 40 09 00 00 00 00 00 0"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/mid/auto/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/mid/auto/29",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/1130.json": [
@@ -16987,6 +17029,20 @@
     "op": "drop_cell",
     "cell": "auto/low/low/27",
     "why": "fan: auto/0, label low usually ('1', 1) [23 CB 26 01 00 20 20 0B C6 60 29 00 00 00 00 00 00 AF]"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/high/16",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "auto/mid/vertical/17",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/1142.json": [
@@ -18774,6 +18830,76 @@
     "op": "drop_cell",
     "cell": "fan/5/auto/17",
     "why": "malformed: None []"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/middle/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/1/auto/17",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/4/middle/29",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/5/middle/30",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/quiet/top/29",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/1/high/17",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/1/middle/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/3/middle/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/5/auto/16",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "auto/quiet/high/-",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/1220.json": [
@@ -28961,6 +29087,76 @@
     "op": "drop_cell",
     "cell": "fan/auto/-/-",
     "why": "option-substituted: every fan/auto cell decodes another option (the remote substitutes it in this mode): decod"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/low/-/22",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/mid/-/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/-/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/29",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/low/-/25",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/-/25",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "dry/-/-/20",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "dry/-/-/23",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "dry/-/-/28",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "auto/-/-/28",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/1661.json": [
@@ -29031,6 +29227,13 @@
     "why": "labels high/turbo send one decoded fan code; high kept",
     "phase": 2,
     "round": "round2"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/quiet/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/1680.json": [
@@ -32559,6 +32762,13 @@
      "dry/high/-/-"
     ],
     "why": "protocol forces fan in dry mode (3 cells)"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/auto/-/30",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/1820.json": [
@@ -34781,6 +34991,20 @@
      "fan/3/-/86"
     ],
     "why": "protocol ignores temperature in fan mode (100 cells)"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/3/-/76",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "auto/auto/-/82",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/2041.json": [
@@ -39920,6 +40144,13 @@
     "why": "protocol ignores temperature in dry mode (14 cells)",
     "phase": 2,
     "round": "round2"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/3/-/19",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/2760.json": [
@@ -40187,6 +40418,146 @@
     "to": 21.0,
     "unit": "C",
     "why": "decoded 21C [B2 4D 1F E0 68 97 x2]"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/auto/-/20",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/auto/-/23",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/auto/-/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/low/-/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/mid/-/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/-/19",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/-/25",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/19",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/22",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/23",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/low/-/18",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/mid/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/mid/-/25",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/mid/-/29",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/-/23",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/-/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "auto/-/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "auto/-/-/28",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/2860.json": [
@@ -40756,6 +41127,90 @@
     "to": 30.0,
     "unit": "C",
     "why": "decoded 30C [69 0E 60 50 01 C0 00 D0 | 00 00 00 A0 00 00 00 A0]"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/low/off/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/low/off/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/off/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/on/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/on/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/on/17",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/on/18",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/low/off/21",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/on/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/auto/off/16",
+    "why": "glitch left after the merge: glitch: 6 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/low/off/25",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/high/off/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/3140.json": [
@@ -40933,6 +41388,20 @@
     "op": "drop_cell",
     "cell": "dry/high/-/21",
     "why": "malformed: bits: section bit counts differ: section 4 -1 bit(s)"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/-/21",
+    "why": "glitch left after the merge: glitch: 6 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/-/29",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/3340.json": [
@@ -43632,6 +44101,27 @@
      "fan/5/on/10"
     ],
     "why": "protocol ignores temperature in fan mode (14 cells)"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/5/on/32",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/5/off/10",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/5/on/11",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir:codes/climate/5121.json": [
@@ -48039,6 +48529,20 @@
     "why": "protocol ignores temperature in heat mode (12 cells)",
     "phase": 2,
     "round": "round2"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/2/-/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/quiet/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/1102.json": [
@@ -50334,6 +50838,13 @@
     "op": "drop_cell",
     "cell": "heat/4/-/10",
     "why": "temp-clamped: decoded 16C [23 CB 26 01 00 20 08 00 30 84 00 00 00 00 00 20 00 11]"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/quiet/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/1123.json": [
@@ -51222,6 +51733,13 @@
     "op": "drop_cell",
     "cell": "heat/1/-/17",
     "why": "malformed: structure [18, 17] []"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/1128.json": [
@@ -51868,6 +52386,20 @@
     "op": "drop_cell",
     "cell": "auto/auto/3/31",
     "why": "swing: auto/48, label 3 usually ('middle', 51) [23 CB 26 01 00 20 20 0F 36 40 09 00 00 00 00 00 0"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/mid/auto/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/mid/auto/29",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/1130.json": [
@@ -53254,6 +53786,13 @@
     "op": "drop_cell",
     "cell": "heat/4/vertical/29",
     "why": "malformed: structure [17, 18] []"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/2/auto/25",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/1142.json": [
@@ -62566,6 +63105,76 @@
     "op": "drop_cell",
     "cell": "fan/auto/-/-",
     "why": "option-substituted: every fan/auto cell decodes another option (the remote substitutes it in this mode): decod"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/low/-/22",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/mid/-/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/-/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/29",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/low/-/25",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/-/25",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "dry/-/-/20",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "dry/-/-/23",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "dry/-/-/28",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "auto/-/-/28",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/1661.json": [
@@ -62636,6 +63245,13 @@
     "why": "labels high/turbo send one decoded fan code; high kept",
     "phase": 2,
     "round": "round2"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/quiet/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/1680.json": [
@@ -66054,6 +66670,13 @@
      "dry/high/-/-"
     ],
     "why": "protocol forces fan in dry mode (3 cells)"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/auto/-/30",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/1820.json": [
@@ -67967,6 +68590,20 @@
      "fan/3/-/86"
     ],
     "why": "protocol ignores temperature in fan mode (100 cells)"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/3/-/76",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "auto/auto/-/82",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/2041.json": [
@@ -73075,6 +73712,13 @@
     "why": "protocol ignores temperature in dry mode (14 cells)",
     "phase": 2,
     "round": "round2"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/3/-/19",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/2760.json": [
@@ -73342,6 +73986,146 @@
     "to": 21.0,
     "unit": "C",
     "why": "decoded 21C [B2 4D 1F E0 68 97 x2]"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/auto/-/20",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/auto/-/23",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/auto/-/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/low/-/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/mid/-/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/-/19",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/-/25",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/19",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/22",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/23",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/low/-/18",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/mid/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/mid/-/25",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/mid/-/29",
+    "why": "glitch left after the merge: glitch: 2 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/-/23",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/-/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "auto/-/-/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "auto/-/-/28",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/2860.json": [
@@ -73893,6 +74677,90 @@
     "to": 30.0,
     "unit": "C",
     "why": "decoded 30C [69 0E 60 50 01 C0 00 D0 | 00 00 00 A0 00 00 00 A0]"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/low/off/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/low/off/30",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/off/24",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/on/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "cool/high/on/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/on/17",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/auto/on/18",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/low/off/21",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "heat/high/on/27",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/auto/off/16",
+    "why": "glitch left after the merge: glitch: 6 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/low/off/25",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/high/off/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
    }
   ],
   "smartir_lit:codes/climate/3140.json": [
@@ -74820,6 +75688,51 @@
     "phase": 2,
     "round": "round2"
    }
+  ],
+  "smartir:codes/climate/1623.json": [
+   {
+    "op": "drop_cell",
+    "cell": "cool/mid/-/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   }
+  ],
+  "smartir_lit:codes/climate/1623.json": [
+   {
+    "op": "drop_cell",
+    "cell": "cool/mid/-/26",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   }
+  ],
+  "smartir:codes/climate/3360.json": [
+   {
+    "op": "drop_cell",
+    "cell": "heat/mid/-/25",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   }
+  ],
+  "smartir:codes/climate/2380.json": [
+   {
+    "op": "drop_cell",
+    "cell": "dry/high/-/17.5",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   }
+  ],
+  "smartir_lit:codes/climate/2380.json": [
+   {
+    "op": "drop_cell",
+    "cell": "dry/high/-/17.5",
+    "why": "glitch left after the merge: glitch: 1 spike/dropout pulse(s) shorter than 0.6 x the data unit",
+    "phase": 2,
+    "round": "round4"
+   }
   ]
  },
  "rounds": [
@@ -74837,6 +75750,12 @@
    "added": {
     "drop_cell": 2,
     "drop_values": 1
+   }
+  },
+  {
+   "label": "round4",
+   "added": {
+    "drop_cell": 129
    }
   }
  ]

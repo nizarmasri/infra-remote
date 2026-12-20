@@ -268,17 +268,19 @@ def glitch_merge(t, stats):
         stats.count("structure_rules_skipped_undecodable")
         t["_undecodable"] = True
         return
-    merged = 0
+    merged = touched = 0
     for c in t["cells"]:
         f2, g = degl(c[4], p)
         if g:
             c[4] = f2
             merged += g
+            touched += 1
     if t.get("on"):
         t["on"] = degl(t["on"], p)[0]
     t["off"] = degl(t["off"], p)[0]
     if merged:
         stats.count("structure_glitches_merged", merged)
+        stats.count("structure_glitch_cells", touched)
         stats.extra.setdefault("ledger", []).append(
             ["glitch_merge", "%s:%s" % (t["source"], t["sourceRef"]),
              "pulses below 0.6 x data mark / 0.55 x data space", merged])
