@@ -16,6 +16,12 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +46,7 @@ import app.infra.core.ButtonRemote
 import app.infra.core.RemoteButton
 import app.infra.remote.LocalServices
 import app.infra.remote.R
+import app.infra.remote.ir.SendEvent
 import app.infra.remote.data.SavedRemote
 import app.infra.remote.ui.kit.Glyph
 import app.infra.remote.ui.kit.HorizontalRocker
@@ -72,6 +79,11 @@ fun AcRemoteBody(remote: SavedRemote, definition: AcRemote, modifier: Modifier =
         AcSession(model, remote.id, model.restore(AcCodec.decodeSaved(remote.ui[AcSession.UI_KEY])), services.store, services.send, haptics)
     }
     DisposableEffect(session) { onDispose { session.dispose() } }
+    // QA p15: a frame the emitter rejected puts the screen back to what the unit last received.
+    LaunchedEffect(session) { services.send.events.collect { e -> if (e is SendEvent.Failed) session.sendFailed() } }
+    // QA m1: once the window loses focus (Recents, shade, dialogs, Home, screen off) nothing more is sent or changed.
+    val windowInfo = LocalWindowInfo.current
+    LaunchedEffect(session, windowInfo) { snapshotFlow { windowInfo.isWindowFocused }.collect { if (!it) session.hostHidden() } }
 
     val unit = services.settings.tempUnit
     val view = session.view
@@ -239,7 +251,8 @@ private fun AcStatefulBottom(session: AcSession, view: AcView) {
         PowerKey(
             action = session.powerAction,
             description = stringResource(R.string.ac_key_power),
-            modifier = Modifier.testTag("ac_power"),
+            // A switch with its state (QA N3): TalkBack reads "Power, on/off, switch"; checkable for accessibility tools.
+            modifier = Modifier.testTag("ac_power").semantics { toggleableState = ToggleableState(view.power) },
             size = 72.dp,
             glyphSize = 28.dp,
             lit = view.power,
@@ -290,9 +303,21 @@ fun AcSimpleBody(remote: SavedRemote, definition: ButtonRemote, modifier: Modifi
     val actions = LocalKeyActions.current
     val layout = remember(definition) { AcPresets.layout(definition) }
     var last by remember(remote.id) { mutableStateOf(remote.ui[SIMPLE_KEY]) }
+    // "Last sent" before the newest press, and when that press was recorded: a send the emitter rejects puts it
+    // back (QA p15), so "Last sent" never names a preset that did not go out.
+    val undo = remember(remote.id) { SimpleUndo() }
     val record by rememberUpdatedState { label: String ->
+        undo.recorded(last)
         last = label
         services.store.setUi(remote.id, SIMPLE_KEY, label)
+    }
+    LaunchedEffect(remote.id) {
+        services.send.events.collect { e ->
+            if (e is SendEvent.Failed) undo.failed()?.let { prior ->
+                last = prior.value
+                services.store.setUi(remote.id, SIMPLE_KEY, prior.value)
+            }
+        }
     }
     val margin = if (LocalConfiguration.current.screenWidthDp < 380) 16.dp else 20.dp
     val canSend = { services.send.canSend }
@@ -391,6 +416,34 @@ fun AcSimpleBody(remote: SavedRemote, definition: ButtonRemote, modifier: Modifi
 }
 
 private const val SIMPLE_KEY = "acs_last"
+
+/**
+ * "Last sent" before the newest press (QA p15): restored when a send fails within [WINDOW_MS] of that press. A press
+ * counts as sent once [SETTLE_MS] passed without a failure (the sender reports failures only).
+ */
+internal class SimpleUndo(private val clock: () -> Long = android.os.SystemClock::uptimeMillis) {
+    class Prior(val value: String?)
+
+    private var prior: Prior? = null
+    private var at = 0L
+
+    fun recorded(before: String?) {
+        // A press while the previous one is still unconfirmed (its failure could still arrive) keeps the older value.
+        if (prior == null || clock() - at > SETTLE_MS) prior = Prior(before)
+        at = clock()
+    }
+
+    fun failed(): Prior? {
+        val p = prior ?: return null
+        prior = null
+        return if (clock() - at <= WINDOW_MS) p else null
+    }
+
+    companion object {
+        const val SETTLE_MS = 800L
+        const val WINDOW_MS = 1500L
+    }
+}
 
 /** Delegates to the kit's IR action and records "last sent" when the press really transmits (on DOWN only). */
 internal class RecordingAction(

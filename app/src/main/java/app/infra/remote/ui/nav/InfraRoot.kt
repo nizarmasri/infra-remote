@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import app.infra.remote.ui.kit.InputGateWhileAnimating
+import app.infra.remote.ui.kit.ignoreJumpedReleases
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -103,7 +104,8 @@ fun InfraRoot(
                 Modifier
                     .fillMaxSize()
                     .background(Infra.colors.bg)
-                    .semantics { testTagsAsResourceId = true },
+                    .semantics { testTagsAsResourceId = true }
+                    .ignoreJumpedReleases(),
             ) {
                 BackHandler(enabled = navigator.canPop) { navigator.pop() }
                 val dist = with(LocalDensity.current) { 24.dp.roundToPx() }

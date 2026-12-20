@@ -90,6 +90,12 @@ class MainActivity : ComponentActivity() {
         if (!hasFocus) hidden("focus") // Recents, notification shade, system dialogs
     }
 
+    // Android 10+: fires as the Recents animation starts, a few hundred milliseconds before window focus is lost.
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        if (!isTopResumedActivity) hidden("top")
+    }
+
     override fun onPause() {
         super.onPause()
         hidden("pause")

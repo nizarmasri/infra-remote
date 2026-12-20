@@ -2,6 +2,7 @@ package app.infra.remote.ui.ac
 
 import app.infra.core.AcMode
 import app.infra.core.AcState
+import app.infra.core.IrCommand
 import kotlin.random.Random
 
 /**
@@ -127,5 +128,64 @@ object AcChecks {
             invariants(model, s, "$where step $i")
         }
         return s
+    }
+
+    /**
+     * QA p15 on a real set: random actions through [AcSends] with a virtual clock, random send failures, and checks
+     * that every failure goes back to a snapshot the unit received (sent, settled, not failed) or, while nothing was,
+     * to the one shown before the first change sent; and that it is valid and reopens exactly.
+     */
+    fun failureWalk(model: AcModel, start: AcSnapshot, steps: Int, rnd: Random, where: String): Int {
+        var now = 0L
+        val due = ArrayList<Pair<Long, () -> Unit>>()
+        val scheduler = AcScheduler { d, task -> val e = (now + d) to task; due += e; ({ due.remove(e) }) }
+        fun advance(ms: Long) {
+            val end = now + ms
+            while (true) {
+                val next = due.filter { it.first <= end }.minByOrNull { it.first } ?: break
+                due.remove(next); now = next.first; next.second()
+            }
+            now = end
+        }
+        // Allowed targets: a snapshot whose frame really went to the emitter, or one shown just before a frame was
+        // handed over (the fallback while nothing was received).
+        val allowed = HashSet<AcSnapshot>()
+        var handed: AcSnapshot? = null
+        val sends = AcSends(model, AcThrottle({ now }, scheduler, { _: IrCommand -> handed?.let { allowed += it } }))
+        var s = start
+        var failures = 0
+        repeat(steps) { i ->
+            val r = model.remote
+            val before = s
+            val next = when (rnd.nextInt(9)) {
+                0 -> model.togglePower(s)
+                1, 2 -> model.setMode(s, r.modes.random(rnd))
+                3 -> if (r.fans.isEmpty()) s else model.setFan(s, r.fans.random(rnd))
+                4 -> if (r.swings.isEmpty()) s else model.setSwing(s, r.swings.random(rnd))
+                5, 6 -> model.step(s, true)
+                else -> model.step(s, false)
+            }
+            if (next != s) {
+                s = next
+                val isPower = next.power != before.power
+                val frame = if (isPower) model.powerCommand(next) else if (next.power) model.command(next) else null
+                if (frame != null) { allowed += before; handed = next }
+                if (isPower) sends.power(next, before) else sends.change(next, before)
+            }
+            advance(listOf(30L, 120L, 400L, 1200L).random(rnd))
+            if (rnd.nextInt(5) == 0) {
+                failures++
+                val target = sends.failed()
+                handed = target
+                if (target != null) {
+                    if (target !in allowed) throw Failure("$where step $i: a failure went back to a state never shown: ${target.state} power=${target.power}")
+                    s = target
+                    invariants(model, s, "$where after failure $i")
+                    val reopened = model.restore(AcCodec.decodeSaved(AcCodec.encode(s)))
+                    if (reopened.state != s.state || reopened.power != s.power) throw Failure("$where step $i: reverted state reopens differently")
+                }
+            }
+        }
+        return failures
     }
 }

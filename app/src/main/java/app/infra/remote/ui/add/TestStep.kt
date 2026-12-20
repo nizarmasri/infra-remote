@@ -2,6 +2,7 @@ package app.infra.remote.ui.add
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import app.infra.remote.ui.kit.InputGateWhileAnimating
 import app.infra.remote.ui.kit.LocalScrollSafeKeys
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.Dp
@@ -439,6 +440,7 @@ internal fun TestStep(
                 label = "testState",
                 modifier = Modifier.weight(1f),
             ) { v ->
+              Box(Modifier.fillMaxSize()) {
                 when {
                     noEmitter -> NoEmitterContent(controller, v as? PairingView.Power, onSaveUntested)
                     v is PairingView.Exhausted -> ExhaustedContent(
@@ -449,6 +451,8 @@ internal fun TestStep(
                     v is PairingView.Confirm -> ConfirmContent(controller, v, device)
                     else -> PowerContent(controller, v as? PairingView.Power, device)
                 }
+                InputGateWhileAnimating(this@AnimatedContent) // the incoming page's keys arm once it has settled
+              }
             }
         }
         InfraDialog(

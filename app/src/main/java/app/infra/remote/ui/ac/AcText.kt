@@ -70,12 +70,19 @@ object AcLabels {
 
     /**
      * Label of one option of a swing list. "on" is the moving option ("Swing", design QA D11) unless the list is an
-     * on/off family with compound siblings ("on eco", "off eco" on daikin/sc67eoc4), where it stays "On".
+     * on/off family with compound siblings ("on eco", "off eco" on daikin/sc67eoc4), where it stays "On"; so is
+     * "vertical" when the list has no horizontal axis (QA p2).
      */
     @StringRes
     fun swingRes(token: String, all: List<String>): Int? {
-        if (token.lowercase() == "on" && all.any { val t = it.lowercase(); t.startsWith("on ") || t.startsWith("off ") }) {
+        val lower = all.map { it.lowercase() }
+        if (token.lowercase() == "on" && lower.any { it.startsWith("on ") || it.startsWith("off ") }) {
             return R.string.cd_on
+        }
+        // In a positional list without a horizontal axis, "vertical" is the moving option, like "on" elsewhere
+        // (QA p2: Mitsubishi Electric "Auto · Up-down · Top…" now reads "Auto · Swing · Top…").
+        if (token.lowercase() == "vertical" && lower.none { it == "horizontal" || it == "both" || it == "on" || it == "swing" }) {
+            return R.string.ac_swing_moving
         }
         return swingRes(token)
     }

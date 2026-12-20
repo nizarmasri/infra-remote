@@ -36,6 +36,7 @@ import app.infra.remote.LocalServices
 import app.infra.remote.R
 import app.infra.remote.Services
 import app.infra.remote.ui.ac.saveAcState
+import app.infra.remote.ui.kit.InputGateWhileAnimating
 import app.infra.remote.ui.kit.LocalHaptics
 import app.infra.remote.ui.kit.LocalSnackbar
 import app.infra.remote.ui.nav.AddStart
@@ -325,6 +326,7 @@ fun AddDeviceFlow(start: AddStart, onClose: () -> Unit, onSaved: (remoteId: Stri
             },
             label = "addStep",
         ) { step ->
+          Box(Modifier.fillMaxSize()) {
             when (step) {
                 STEP_TYPE -> TypeStep(
                     counts = counts,
@@ -389,6 +391,10 @@ fun AddDeviceFlow(start: AddStart, onClose: () -> Unit, onSaved: (remoteId: Stri
                     )
                 }
             }
+            // No control of a step accepts a touch until its transition has settled (QA N2: a tap 150 ms
+            // after a brand row must not press the incoming Test step's Power key). Also gates the outgoing step.
+            InputGateWhileAnimating(this@AnimatedContent)
+          }
         }
     }
 }

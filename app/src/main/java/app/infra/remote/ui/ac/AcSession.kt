@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import app.infra.core.AcMode
 import app.infra.remote.BuildConfig
 import app.infra.remote.data.RemoteStore
+import app.infra.remote.ir.HoldGuard
 import app.infra.remote.ir.SendController
 import app.infra.remote.ui.kit.Haptics
 import app.infra.remote.ui.kit.Hold
@@ -65,11 +66,12 @@ class AcSession(
             send.reportNoEmitter()
             return
         }
+        val before = snapshot
         val next = model.togglePower(snapshot)
         publish(next)
         if (next.power) offHint = false
         if (BuildConfig.HARNESS) Log.d(TAG, "power ${if (next.power) "on" else "off"} ${next.state.mode.id} ${next.state.temperature} ${next.state.fan} ${next.state.swing}")
-        sends.power(next)
+        sends.power(next, before)
         saveNow()
     }
 
@@ -114,6 +116,32 @@ class AcSession(
 
     fun rejected() = haptics.reject()
 
+    /**
+     * The emitter rejected the last frame (QA p15): the screen and the saved state go back to the last state the unit
+     * received, or, if it never received one here, to the state shown before the change. The snackbar is the root's.
+     */
+    fun sendFailed() {
+        val target = sends.failed() ?: return
+        goBack(target, "send failed")
+    }
+
+    /**
+     * The app lost the user (window focus: Recents, the shade, a dialog, Home, screen off; QA m1): a frame still
+     * waiting in the coalescer is dropped, never sent behind the cover, and the screen returns to the last frame
+     * handed to the emitter. Rocker repeats end through [HoldGuard] (the kit's gesture and [TempAction]).
+     */
+    fun hostHidden() {
+        val shown = sends.hidden() ?: return
+        goBack(shown, "host hidden: pending frame dropped")
+    }
+
+    private fun goBack(target: AcSnapshot, why: String) {
+        if (target == snapshot) return
+        if (BuildConfig.HARNESS) Log.d(TAG, "$why, back to ${target.state.mode.id} ${target.state.temperature} power=${target.power}")
+        publish(target)
+        saveNow()
+    }
+
     /** Sends a pending frame now and saves (remote switched, screen left). */
     fun dispose() {
         sends.flush()
@@ -124,13 +152,14 @@ class AcSession(
 
     private fun change(next: AcSnapshot) {
         if (next == snapshot) return
+        val shownBefore = snapshot
         val before = snapshot.state.temperature
         publish(next)
         if (next.state.temperature != before) lastUp = next.state.temperature > before
         if (next.power && BuildConfig.HARNESS) {
             Log.d(TAG, "change ${next.state.mode.id} ${next.state.temperature} ${next.state.fan} ${next.state.swing}")
         }
-        if (!sends.change(next)) offHint = true
+        if (!sends.change(next, shownBefore)) offHint = true
         // Saved at once (the store is memory-first, writes happen in the background), so what is restored
         // after process death is always the last state shown.
         saveNow()
@@ -157,18 +186,25 @@ class AcSession(
     inner class TempAction(private val up: Boolean) : KeyAction {
         override val hold: Hold get() = Hold.Repeat
         override val enabled: Boolean get() = if (up) view.up != null else view.down != null
+        private var epoch = HoldGuard.epoch
 
         override fun onDown() {
+            epoch = HoldGuard.epoch
             if (send.canSend) haptics.keyDown() else haptics.reject()
             step(up)
         }
 
         override fun onStep() {
+            // Never a step once the app lost the user, even before the kit's watcher ends the gesture (QA m1).
+            if (!HoldGuard.holding(epoch)) return
             if (step(up) && send.canSend) haptics.repeatTick()
         }
 
         override fun onUp(cancelled: Boolean) {
             if (send.canSend) haptics.keyUp()
+            // Ended because the app lost the user (screen off is seen here before any focus change): the
+            // frame still waiting is not sent behind the cover.
+            if (cancelled && !HoldGuard.holding(epoch)) hostHidden()
         }
 
         override fun onDisabledPress() = haptics.reject()

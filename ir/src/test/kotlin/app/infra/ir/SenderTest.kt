@@ -253,7 +253,7 @@ class SenderTest {
 
     @Test
     fun longPatternsAreSplitAtTheirLongestGapsAndPacedByTheClock() {
-        // Three 200 ms sections with 30 ms gaps: 660 ms, cut once at a gap into calls within 450 ms.
+        // Three 200 ms sections with 30 ms gaps: 660 ms, cut once at a gap into calls within 480 ms.
         val p = acSections(200, 200, 200, gaps = intArrayOf(30_000, 30_000))
         for ((factor, overhead) in listOf(1.0 to 0L, 0.0 to 0L, 1.0 to 5_000L)) {
             clock.now = 0
@@ -264,7 +264,7 @@ class SenderTest {
             assertEquals(2, tx.sent.size)
             for (c in tx.sent) {
                 assertEquals(1, c.pattern.size % 2) // each call ends on ON
-                assertTrue(c.durUs <= 450_000)
+                assertTrue(c.durUs <= 480_000)
             }
             // The second call starts exactly at its offset in the logical pattern: the 30 ms gap survives.
             val offset = tx.sent[0].pattern.sumOf { it.toLong() } + 30_000
@@ -453,12 +453,12 @@ class SenderTest {
             repeatedFrameCapture(20, 4_900) to 4_900,
             repeatedFrameCapture(31, 9_300, headerGapUs = 4_500) to 9_300,
         )) {
-            assertTrue(p.sumOf { it.toLong() } > 450_000)
+            assertTrue(p.sumOf { it.toLong() } > 490_000) // beyond wholeFrameMaxUs: no 10 ms gap, so cut at the short gaps
             val calls = CallPlanner.plan(p, cfg)
             assertTrue(calls.size >= 2)
             var t = 0L
             for ((i, c) in calls.withIndex()) {
-                assertTrue("call ${c.pattern.sumOf { it.toLong() }} us", c.pattern.sumOf { it.toLong() } <= 450_000)
+                assertTrue("call ${c.pattern.sumOf { it.toLong() }} us", c.pattern.sumOf { it.toLong() } <= 480_000)
                 assertEquals(1, c.pattern.size % 2)
                 if (i > 0) assertEquals("cut only at inter-frame gaps", gap.toLong(), c.offsetUs - t)
                 t = c.offsetUs + c.pattern.sumOf { it.toLong() }
@@ -472,7 +472,7 @@ class SenderTest {
         val p = repeatedFrameCapture(31, 7_000)
         val tx = FakeTransmitter(clock)
         sender(tx).apply { tap(RawCommand(38000, p)); runUntil(5000) }
-        assertTrue(tx.sent.size >= 2 && tx.sent.all { it.durUs <= 450_000 })
+        assertTrue(tx.sent.size >= 2 && tx.sent.all { it.durUs <= 480_000 })
         for (i in 1 until tx.sent.size) assertEquals(7_000L, tx.sent[i].atUs - (tx.sent[i - 1].atUs + tx.sent[i - 1].durUs))
         // Gaps below the floor (2 ms) are never cut: such a burst is sent whole; the floor is configurable.
         val dense = repeatedFrameCapture(31, 2_000)
@@ -534,6 +534,59 @@ class SenderTest {
         assertEquals(n, calls.size) // nothing after release
         assertTrue("got $n calls", n in 4..7) // 0, 216, 324, 432, 540 ms (+ one in flight)
         s.close()
+    }
+
+    // ---------------------------------------------------------------- 480 ms budget, whole frames
+
+    @Test
+    fun threeFrameGreeStatesFitTheBudgetAndGoOutAsOneCall() {
+        assertEquals(480_000, SenderConfig().maxCallUs)
+        assertEquals(1000, SenderConfig().maxCallEntries)
+        // Three ~125 ms frames 38.9 ms apart: 453 ms of signal (trailing gap excluded).
+        val gree = acSections(126, 126, 126, gaps = intArrayOf(38_900, 38_900))
+        val signal = gree.sumOf { it.toLong() } - gree.last()
+        assertTrue("$signal", signal in 452_000..455_000)
+        assertEquals(1, CallPlanner.plan(gree, SenderConfig()).size)
+        val tx = FakeTransmitter(clock)
+        sender(tx).apply { tap(RawCommand(38000, gree)); runUntil(3000) }
+        assertEquals(1, tx.sent.size)
+        assertArrayEquals(gree.copyOf(gree.size - 1), tx.sent[0].pattern)
+        // The same layout at 484 ms is over the budget and has 38.9 ms inter-frame gaps: split there.
+        val longer = acSections(136, 136, 136, gaps = intArrayOf(38_900, 38_900))
+        assertTrue((longer.sumOf { it.toLong() } - longer.last()) in 482_000..486_000)
+        val calls = CallPlanner.plan(longer, SenderConfig())
+        assertEquals(2, calls.size)
+        assertEquals(calls[0].pattern.sumOf { it.toLong() } + 38_900, calls[1].offsetUs)
+        assertTrue(calls.all { c -> c.pattern.sumOf { it.toLong() } <= 480_000 })
+    }
+
+    /** A Mitsubishi-Heavy-like single frame: 5.9 ms header mark, 7.5 ms space, data with 1.5 and 3.5 ms spaces. */
+    private fun singleFrame(targetUs: Int): IntArray {
+        val out = arrayListOf(5938, 7500)
+        var i = 0
+        while (out.sum() < targetUs - 457) { out += 457; out += if (i++ % 4 == 3) 3_500 else 1_523 }
+        out += 457
+        out += 40_000
+        return out.toIntArray()
+    }
+
+    @Test
+    fun aFrameWithoutA10msGapIsSentWholeUpTo490msInsteadOfCutAtItsDataSpaces() {
+        val frame = singleFrame(484_000)
+        val signal = frame.sumOf { it.toLong() } - frame.last()
+        assertTrue("$signal", signal in 482_000..486_000)
+        assertEquals(1, CallPlanner.plan(frame, SenderConfig()).size)
+        val tx = FakeTransmitter(clock)
+        sender(tx).apply { tap(RawCommand(38000, frame)); runUntil(3000) }
+        assertEquals(1, tx.sent.size)
+        assertEquals(signal, tx.sent[0].durUs)
+        // wholeFrameMaxUs = 0 restores the old behaviour: cut at the 7.5 ms header space and 3.5 ms data spaces.
+        assertTrue(CallPlanner.plan(frame, SenderConfig(wholeFrameMaxUs = 0)).size >= 2)
+        // Longer than 490 ms: cut at its longest short gaps (here the 7.5 ms header space), every call <= 490 ms.
+        val tooLong = singleFrame(495_000)
+        val parts = CallPlanner.plan(tooLong, SenderConfig())
+        assertTrue(parts.size >= 2)
+        assertTrue(parts.all { c -> c.pattern.sumOf { it.toLong() } <= 490_000 })
     }
 
     // ---------------------------------------------------------------- carrier policy

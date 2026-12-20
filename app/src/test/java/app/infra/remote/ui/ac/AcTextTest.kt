@@ -75,6 +75,9 @@ class AcTextTest {
         assertEquals(R.string.ac_swing_moving, AcLabels.swingRes("on"))
         assertEquals(R.string.ac_swing_moving, AcLabels.swingRes("on", listOf("on", "auto", "top", "high", "middle", "low", "bottom")))
         assertEquals(R.string.cd_on, AcLabels.swingRes("on", listOf("off", "on", "off eco", "on eco")))
+        // QA p2: Mitsubishi Electric's moving option is "vertical" next to positions.
+        assertEquals(R.string.ac_swing_moving, AcLabels.swingRes("vertical", listOf("auto", "vertical", "top", "high", "middle", "low", "bottom")))
+        assertEquals(R.string.ac_swing_v, AcLabels.swingRes("vertical", listOf("off", "vertical", "horizontal", "swing")))
     }
 
     private fun b(key: String, label: String = Keys.label(key) ?: key) = RemoteButton(key, label, FakeAc.frame(label.hashCode()))
@@ -203,5 +206,26 @@ class AcTextTest {
         assertFalse(l.hasRocker)
         assertEquals(listOf("Temp +", "Heat 23°"), l.presets.map { it.label.text })
         assertEquals(listOf(R.drawable.ic_plus, R.drawable.ic_heat), l.presets.map { it.glyph })
+    }
+
+    @Test
+    fun simpleLastSentGoesBackWhenThePressFails() {
+        var now = 0L
+        val u = SimpleUndo { now }
+        u.recorded("Cool 24") // "Cool 24" was shown, then "Heat 26" pressed
+        now += 100
+        assertEquals("Cool 24", u.failed()?.value)
+        assertEquals("one failure, one undo", null, u.failed())
+        // Two quick presses, the second fails: the first may have failed too, so back to before both.
+        u.recorded(null); now += 200; u.recorded("Heat 26"); now += 100
+        val both = u.failed()
+        assertEquals(true, both != null)
+        assertEquals(null, both?.value)
+        // A press confirmed by time, then a failing one: back to the confirmed one.
+        u.recorded(null); now += 1000; u.recorded("Heat 26"); now += 100
+        assertEquals("Heat 26", u.failed()?.value)
+        // A failure long after the press is not this press's.
+        u.recorded("Fan"); now += 5000
+        assertEquals(null, u.failed())
     }
 }

@@ -265,24 +265,10 @@ fun DPad(
             Pair(0.dp, -(half - edge)), Pair(half - edge, 0.dp), Pair(0.dp, half - edge), Pair(-(half - edge), 0.dp),
         )
         keys.forEachIndexed { i, key ->
-            // A missing wedge is plain pad: no node for TalkBack (QA p11).
             if (key.action == null) return@forEachIndexed
             val (ox, oy) = offsets[i]
-            Box(
-                Modifier
-                    .align(Alignment.Center)
-                    .offset(ox, oy)
-                    .size(56.dp)
-                    .testTag(key.tag)
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = key.description
-                        if (key.action == null) disabled()
-                        key.action?.let { a -> onClick { a.onDown(); a.onUp(false); true } }
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (key.action != null) Glyph(chevrons[i], c.ink, size = D.glyphLg)
+            Box(Modifier.align(Alignment.Center).offset(ox, oy).size(56.dp), contentAlignment = Alignment.Center) {
+                Glyph(chevrons[i], c.ink, size = D.glyphLg)
             }
         }
         if (ok.action != null) Box(
@@ -303,6 +289,32 @@ fun DPad(
                     BasicText("OK", style = InfraType.label.copy(color = c.ink, letterSpacing = 0.02.em))
                 }
             }
+        }
+        // Wedge nodes for TalkBack and tests: the bounding box of each touch sector (the ring between the
+        // OK gap and the edge, 90° wide), so even the 168dp pad reports at least 48x48dp per wedge (QA
+        // regression N4). Placed after OK so OK's node keeps its centre and each wedge keeps its own box.
+        // A missing wedge is plain pad: no node (QA p11).
+        val across = size * 0.7071f // chord of a 90° sector at the edge
+        val deep = size / 2 - (okSize / 2 + 5.dp) * 0.7071f // from the edge to the sector's inner corner
+        keys.forEachIndexed { i, key ->
+            val action = key.action ?: return@forEachIndexed
+            val (align, w, h) = when (i) {
+                0 -> Triple(Alignment.TopCenter, across, deep)
+                1 -> Triple(Alignment.CenterEnd, deep, across)
+                2 -> Triple(Alignment.BottomCenter, across, deep)
+                else -> Triple(Alignment.CenterStart, deep, across)
+            }
+            Box(
+                Modifier
+                    .align(align)
+                    .size(w, h)
+                    .testTag(key.tag)
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = key.description
+                        onClick { action.onDown(); action.onUp(false); true }
+                    },
+            )
         }
     }
 }

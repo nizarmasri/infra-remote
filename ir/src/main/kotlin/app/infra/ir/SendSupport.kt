@@ -11,20 +11,31 @@ fun interface IrClock {
 
 /**
  * Tunables of [DefaultIrSender]. Defaults follow docs/research/consumerir-notes.md section 7: lirc
- * based kernels (Xiaomi/POCO/MediaTek) may reject a single `transmit()` above ~500 ms or 1024 entries
+ * based kernels (Xiaomi/POCO/MediaTek) may reject a single `transmit()` above 500 ms or 1024 entries
  * even though ConsumerIrService allows 2 s, and HALs may drop a pattern's trailing gap.
  */
 data class SenderConfig(
-    /** Longest signal (trailing gap excluded) passed to one `transmit()` call. */
-    val maxCallUs: Int = 450_000,
+    /**
+     * Longest signal (trailing gap excluded) passed to one `transmit()` call. 480 ms: the kernel checks
+     * the exact sum of the values passed (<= 500 ms), and a HAL that rounds every entry to whole carrier
+     * periods adds at most ~13 ms on 1000 entries. Fits three-frame Gree states (~453 ms) in one call.
+     */
+    val maxCallUs: Int = 480_000,
     /** Most entries passed to one `transmit()` call. */
     val maxCallEntries: Int = 1000,
     /** OFF gaps at least this long are where a pattern that exceeds the call budget is split. */
     val minSplitGapUs: Int = 10_000,
     /**
-     * Safety net for over-budget patterns without any [minSplitGapUs] gap (captures of one frame
-     * repeated with ~5-9 ms gaps): they are split at their longest gaps down to this floor. Only a
-     * burst without any such gap is sent whole.
+     * A part over [maxCallUs] with no gap of at least [minSplitGapUs] is one frame (its gaps are data
+     * or header spaces): it is sent whole if its signal is at most this long (and within
+     * [maxCallEntries]) rather than cut inside the frame. 490 ms keeps the HAL-rounding margin below
+     * the 500 ms kernel limit. 0 disables.
+     */
+    val wholeFrameMaxUs: Int = 490_000,
+    /**
+     * Safety net for longer over-budget patterns without any [minSplitGapUs] gap (captures of one
+     * frame repeated with ~5-9 ms gaps): they are split at their longest gaps down to this floor.
+     * Only a burst without any such gap is sent whole.
      */
     val fallbackSplitGapUs: Int = 3_000,
     /**
@@ -58,6 +69,7 @@ data class SenderConfig(
         require(maxCallUs in 1..2_000_000) { "maxCallUs must be in 1..2000000" }
         require(maxCallEntries >= 1) { "maxCallEntries must be >= 1" }
         require(minSplitGapUs >= 1) { "minSplitGapUs must be >= 1" }
+        require(wholeFrameMaxUs in 0..2_000_000) { "wholeFrameMaxUs must be in 0..2000000" }
         require(fallbackSplitGapUs in 1..minSplitGapUs) { "fallbackSplitGapUs must be in 1..minSplitGapUs" }
         require(firstResendDelayUs >= 0 && resendIntervalUs >= 1) { "bad resend timing" }
         require(holdCallTargetUs >= 1 && holdCallMaxUs >= holdCallTargetUs) { "bad hold call sizes" }
@@ -107,8 +119,9 @@ internal object CallPlanner {
      * Cuts one logical pattern (ON first, OFF last) into `transmit()` calls.
      *
      * A pattern within the budget is one call. A longer one is cut at its longest OFF gaps: the
-     * candidates are gaps of at least [SenderConfig.minSplitGapUs] (or, if the part has none, of at
-     * least [SenderConfig.fallbackSplitGapUs]); of those, only gaps at least 70 % as long as the
+     * candidates are gaps of at least [SenderConfig.minSplitGapUs]. A part with none is one frame: it is
+     * sent whole up to [SenderConfig.wholeFrameMaxUs], and only a longer one is cut at gaps of at least
+     * [SenderConfig.fallbackSplitGapUs]. Of the candidates, only gaps at least 70 % as long as the
      * longest are used (inter-frame gaps, never a frame's own shorter header spaces), and the part is
      * packed greedily into as few calls as fit. A piece still over budget is cut again the same way at
      * its own longest gaps. A burst with no usable gap is sent whole (never cut inside a burst) and may
@@ -140,7 +153,16 @@ internal object CallPlanner {
         }
         // OFF entries strictly inside the part (the part starts with ON at an even index).
         var candidates = (a + 1 until b - 1 step 2).filter { p[it] >= cfg.minSplitGapUs }
-        if (candidates.isEmpty()) candidates = (a + 1 until b - 1 step 2).filter { p[it] >= cfg.fallbackSplitGapUs }
+        if (candidates.isEmpty()) {
+            // One frame (no inter-frame gap): never cut it at its data spaces if it can go whole.
+            val signalUs = prefix[b - 1] - prefix[a]
+            val entries = if (cfg.trimTrailingGap) b - a - 1 else b - a
+            if (signalUs <= cfg.wholeFrameMaxUs && entries <= cfg.maxCallEntries) {
+                out += a until b
+                return
+            }
+            candidates = (a + 1 until b - 1 step 2).filter { p[it] >= cfg.fallbackSplitGapUs }
+        }
         if (candidates.isEmpty()) {
             out += a until b
             return

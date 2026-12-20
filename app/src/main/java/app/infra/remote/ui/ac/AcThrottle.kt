@@ -28,6 +28,11 @@ class AcThrottle(
     private val send: (IrCommand) -> Unit,
     private val windowMs: Long = WINDOW_MS,
 ) {
+    /** Called after every transmit with the frame and the clock (for [AcSends]' record of what was sent). */
+    internal var onTransmit: ((IrCommand, Long) -> Unit)? = null
+
+    internal fun now(): Long = clock()
+
     private var nextAllowed = Long.MIN_VALUE
     private var lastSent: IrCommand? = null
     private var pending: IrCommand? = null
@@ -67,6 +72,12 @@ class AcThrottle(
         pending = null
     }
 
+    /** After a failed send: drops the pending frame and forgets the last frame, so the same frame can go out again. */
+    fun reset() {
+        cancel()
+        lastSent = null
+    }
+
     private fun arm(delay: Long) {
         cancelTimer = scheduler.schedule(delay.coerceAtLeast(0L)) { fire() }
     }
@@ -82,10 +93,17 @@ class AcThrottle(
         send(command)
         lastSent = command
         nextAllowed = now + maxOf(windowMs, durationMs(command))
+        onTransmit?.invoke(command, now)
     }
+
+    /** How long after its hand-over a frame's failure would have been reported. */
+    internal fun settleMs(command: IrCommand): Long = maxOf(windowMs, durationMs(command)) + SETTLE_MARGIN_MS
 
     companion object {
         const val WINDOW_MS = 350L
+
+        /** Beyond a frame's window: the sender's thread hop and the posted failure (QA p15). */
+        const val SETTLE_MARGIN_MS = 250L
 
         /** Total duration of a raw pattern in ms (0 for protocol commands, which are short). */
         fun durationMs(command: IrCommand): Long =
@@ -99,19 +117,100 @@ class AcThrottle(
  *   some remotes send a separate, often toggling, power frame), never de-duplicated (a toggle frame
  *   is identical every time by design) and dropping any pending frame;
  * - every other change sends the state frame ([AcModel.command]), coalesced, and only while on.
+ *
+ * It also keeps [AcSentLog], what the unit is known to have received, for a failed send ([failed], QA p15)
+ * and for the app being covered ([hidden], QA m1). The throttle only ever transmits the newest frame it was
+ * handed, so that frame's snapshot is the one a transmit carries.
  */
 class AcSends(private val model: AcModel, private val throttle: AcThrottle) {
+    private val log = AcSentLog()
 
-    fun power(after: AcSnapshot) {
-        model.powerCommand(after)?.let { throttle.immediate(it) }
+    /** Snapshot of the newest frame handed to the throttle. */
+    private var handed: AcSnapshot? = null
+
+    init {
+        throttle.onTransmit = { cmd, now -> handed?.let { log.transmitted(it, now, now + throttle.settleMs(cmd)) } }
+    }
+
+    /** [before]: the snapshot shown before the press (the fallback while nothing was ever sent). */
+    fun power(after: AcSnapshot, before: AcSnapshot? = null) {
+        val cmd = model.powerCommand(after) ?: return
+        before?.let { log.beforeSending(it) }
+        handed = after
+        throttle.immediate(cmd)
     }
 
     /** Returns false when the unit is off (nothing is sent; the change is a preview). */
-    fun change(after: AcSnapshot): Boolean {
+    fun change(after: AcSnapshot, before: AcSnapshot? = null): Boolean {
         if (!after.power) return false
-        model.command(after)?.let { throttle.change(it) }
+        val cmd = model.command(after) ?: return true
+        before?.let { log.beforeSending(it) }
+        handed = after
+        throttle.change(cmd)
         return true
     }
 
+    /**
+     * The emitter rejected a frame. Drops any pending frame (and forgets the last one, so the same frame can be
+     * sent again) and returns where the screen goes back to: the last snapshot the unit received, else the one
+     * shown before the first change sent here; null when there is nothing to go back to.
+     */
+    fun failed(): AcSnapshot? {
+        throttle.reset()
+        val target = log.failed(throttle.now())
+        handed = target
+        return target
+    }
+
+    /**
+     * The app lost the user (QA m1): a frame still waiting is dropped, never sent behind the cover. Returns the
+     * snapshot of the last frame handed over (what the unit has, so what the screen shows), or null when nothing was
+     * waiting.
+     */
+    fun hidden(): AcSnapshot? {
+        if (!throttle.hasPending) return null
+        throttle.cancel()
+        val shown = log.latest
+        handed = shown
+        return shown
+    }
+
     fun flush() = throttle.flush()
+}
+
+/**
+ * What the unit is known to have received (QA p15), pure. The sender reports failures, never successes: a frame
+ * counts as received once its settle time has passed (its window plus a margin, by which a failure would have been
+ * reported). A failure drops every frame not yet settled, the newest always, since a failure cannot be attributed
+ * more precisely; frames still unsettled are unknown, not received.
+ */
+class AcSentLog {
+    private var received: AcSnapshot? = null
+    private val inFlight = ArrayDeque<Pair<AcSnapshot, Long>>()
+    private var fallback: AcSnapshot? = null
+
+    /** The snapshot of the newest frame handed over (what the unit is getting), else the last received, else the fallback. */
+    val latest: AcSnapshot? get() = inFlight.lastOrNull()?.first ?: received ?: fallback
+
+    /** Before a change that transmits; the first one while nothing was ever sent is the fallback. */
+    fun beforeSending(shown: AcSnapshot) {
+        if (received == null && inFlight.isEmpty() && fallback == null) fallback = shown
+    }
+
+    fun transmitted(s: AcSnapshot, now: Long, settledAt: Long) {
+        settle(now, keepNewest = false)
+        inFlight.addLast(s to settledAt)
+    }
+
+    fun failed(now: Long): AcSnapshot? {
+        settle(now, keepNewest = true)
+        inFlight.clear()
+        val target = received ?: fallback
+        fallback = null
+        return target
+    }
+
+    private fun settle(now: Long, keepNewest: Boolean) {
+        while (inFlight.size > (if (keepNewest) 1 else 0) && inFlight.first().second <= now) received = inFlight.removeFirst().first
+    }
 }

@@ -158,6 +158,39 @@ class ScrollSafeGestureTest {
         assertFalse(pressed)
     }
 
+    /** QA regression N1: `input motionevent DOWN x y` then `UP x y-300`, no MOVE between. */
+    @Test
+    fun aReleaseFarFromTheDownWithNoMoveSendsNothing() {
+        val a = Recorder()
+        val pressed = run(a, downConsumed = false, Ev(120, -300f, pressed = false))
+        assertEquals(emptyList<String>(), a.log)
+        assertFalse(pressed)
+        val b = Recorder(Hold.Repeat)
+        run(b, downConsumed = false, Ev(60, 1f, pressed = true), Ev(150, 40f, pressed = false))
+        assertEquals(emptyList<String>(), b.log)
+    }
+
+    @Test
+    fun aReleaseWithinTheSlopIsStillATap() {
+        val a = Recorder()
+        run(a, downConsumed = false, Ev(100, 15f, pressed = false))
+        assertEquals(listOf("down", "up"), a.log)
+    }
+
+    @Test
+    fun clickModeReleaseRule() {
+        assertFalse(releasedFar(Offset(0f, 15f), 21f))
+        assertEquals(true, releasedFar(Offset(0f, -300f), 21f))
+    }
+
+    /** The root guard: only a far UP with no MOVE before it is dropped; real drags keep their release. */
+    @Test
+    fun rootGuardDropsOnlyJumpedReleases() {
+        assertEquals(true, jumpedRelease(moved = false, d = Offset(0f, -300f), slop = 21f))
+        assertFalse(jumpedRelease(moved = true, d = Offset(0f, -300f), slop = 21f))
+        assertFalse(jumpedRelease(moved = false, d = Offset(3f, 4f), slop = 21f))
+    }
+
     @Test
     fun aDragThatBecomesAScrollSendsNothing() {
         val a = Recorder(Hold.Repeat)

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -109,7 +110,9 @@ val LocalScrollSafeKeys = compositionLocalOf { false }
  * The decision for a key gesture inside a scrolling container (pure, unit-tested): nothing is sent
  * while the gesture could still become a scroll.
  * - A move past [slop] first → [Step.CANCEL]: the scroll takes it, nothing is sent, ever.
- * - Release first → one [Step.TAP] (down + up), like a click.
+ * - Release first → one [Step.TAP] (down + up), like a click, unless the release lands past [slop]
+ *   from the down: with sparse sampling a drag can arrive as DOWN then a far UP with no MOVE between
+ *   (QA regression N1), and that is a scroll, not a tap.
  * - Held still for [holdAfterMs] on a [repeats] key → [Step.START_HOLD]; from then on it is a normal
  *   hold (moves are consumed, the parent cannot scroll).
  * Pressed visuals show after [pressedAfterMs] so a quick fling doesn't flash keys.
@@ -147,10 +150,11 @@ internal class ScrollSafePress(
         return Step.WAIT
     }
 
-    fun released(): Step {
+    /** Release at ([dx], [dy]) from the down. */
+    fun released(dx: Float = 0f, dy: Float = 0f): Step {
         if (decided) return Step.WAIT
         decided = true
-        return Step.TAP
+        return if (dx * dx + dy * dy > slop * slop) Step.CANCEL else Step.TAP
     }
 
     /** The pointer went away without a release (cancelled, consumed by someone else). */
@@ -219,7 +223,7 @@ fun Modifier.keyPress(
         val source = remember { MutableInteractionSource() }
         val pressed by source.collectIsPressedAsState()
         SideEffect { state.state.value = pressed && action.enabled }
-        this.then(semantics).clickable(interactionSource = source, indication = null, onClickLabel = null) {
+        this.then(semantics).cancelFarRelease().clickable(interactionSource = source, indication = null, onClickLabel = null) {
             if (action.enabled) {
                 action.onDown(); action.onUp(false)
             } else {
@@ -369,11 +373,11 @@ internal suspend fun AwaitPointerEventScope.trackScrollSafeGesture(
             if (change == null) { handle(press.lost()); return }
             // Someone else took this gesture (a scroll, an overlay): never act on it, not even the release.
             if (change.isConsumed) { handle(press.lost()); return }
+            val d = change.position - down.position
             if (!change.pressed) {
-                if (handle(press.released())) change.consume()
+                if (handle(press.released(d.x, d.y))) change.consume()
                 return
             }
-            val d = change.position - down.position
             if (handle(press.moved(d.x, d.y))) return
             val step = press.elapsed(change.uptimeMillis - start)
             if (step == ScrollSafePress.Step.START_HOLD) {
@@ -390,6 +394,50 @@ internal suspend fun AwaitPointerEventScope.trackScrollSafeGesture(
 }
 
 private const val HOLD_POLL_MS = 100L
+
+/**
+ * For keys that act on release (click mode): a release past the touch slop from its DOWN is not a
+ * tap, even with no MOVE between them (QA regression N1). The UP is consumed in the Initial pass, so
+ * `clickable` sees a consumed release and cancels.
+ */
+internal fun Modifier.cancelFarRelease(): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        while (true) {
+            val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+            if (!change.pressed) {
+                if (releasedFar(change.position - down.position, viewConfiguration.touchSlop)) change.consume()
+                break
+            }
+        }
+    }
+}
+
+internal fun releasedFar(d: Offset, slop: Float): Boolean = d.x * d.x + d.y * d.y > slop * slop
+
+/**
+ * App-wide (on the root): a pointer that lifts past the touch slop from where it went down, with no
+ * MOVE event in between, is not a tap anywhere: its UP is consumed in the Initial pass, so clickables
+ * (AC selectors, chips, rows) cancel and keys send nothing (QA regression N1). Real touch screens
+ * always report MOVEs while a finger travels; only very sparse sampling or injected events jump. A
+ * gesture with MOVEs is untouched, so scrolls and their flings behave as before.
+ */
+fun Modifier.ignoreJumpedReleases(): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var moved = false
+        while (true) {
+            val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+            if (!change.pressed) {
+                if (jumpedRelease(moved, change.position - down.position, viewConfiguration.touchSlop)) change.consume()
+                break
+            }
+            if (change.position != change.previousPosition) moved = true
+        }
+    }
+}
+
+internal fun jumpedRelease(moved: Boolean, d: Offset, slop: Float): Boolean = !moved && releasedFar(d, slop)
 
 private fun isOutside(p: Offset, size: IntSize, slop: Float): Boolean =
     p.x < -slop || p.y < -slop || p.x > size.width + slop || p.y > size.height + slop

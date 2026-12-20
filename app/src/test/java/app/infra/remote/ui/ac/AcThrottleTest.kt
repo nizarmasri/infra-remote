@@ -127,15 +127,21 @@ class AcThrottleTest {
 
     // ------------------------------------------------------------------ AcSends (power vs state frames)
 
-    private class Rig(remote: app.infra.core.AcRemote) {
+    /** The session's wiring without Android: each action passes the snapshot shown before it, like [AcSession]. */
+    private class Rig(remote: app.infra.core.AcRemote, on: Boolean = false) {
         val t = FakeTime()
         val sent = ArrayList<IrCommand>()
         val model = AcModel(remote)
         val sends = AcSends(model, AcThrottle({ t.now }, t, { sent += it }))
-        var s = model.restore(app.infra.core.AcState(false, app.infra.core.AcMode.COOL, 24f, "auto", "off"))
+        var s = model.restore(app.infra.core.AcState(on, app.infra.core.AcMode.COOL, 24f, "auto", "off"))
 
-        fun power() { s = model.togglePower(s); sends.power(s) }
-        fun step(up: Boolean) { s = model.step(s, up); sends.change(s) }
+        fun power() { val b = s; s = model.togglePower(s); sends.power(s, b) }
+        fun step(up: Boolean) { val b = s; s = model.step(s, up); sends.change(s, b) }
+        fun mode(m: app.infra.core.AcMode) { val b = s; s = model.setMode(s, m); sends.change(s, b) }
+        /** The root's SendEvent.Failed reaching the session. */
+        fun fail() { sends.failed()?.let { s = it } }
+        /** Window focus lost. */
+        fun hide() { sends.hidden()?.let { s = it } }
     }
 
     @Test
@@ -194,5 +200,80 @@ class AcThrottleTest {
         r.power(); r.t.advance(1000)
         assertEquals("power on sends the previewed state", AcFixtures.gree.commandFor(r.s.state.copy(power = true)), r.sent.single())
         assertEquals(26f, r.s.state.temperature)
+    }
+
+    // ------------------------------------------------------------------ failed sends (QA p15) and covers (QA m1)
+
+    @Test
+    fun aFailedSendGoesBackToTheStateShownBeforeWhenNothingWasEverSent() {
+        val r = Rig(AcFixtures.gree, on = true) // reopened while on: nothing sent yet
+        val before = r.s
+        r.mode(app.infra.core.AcMode.HEAT)
+        r.t.advance(100); r.fail()
+        assertEquals(before, r.s)
+        // The same change again is sent again, not dropped as a repeat of the failed frame.
+        r.t.advance(1000); r.mode(app.infra.core.AcMode.HEAT)
+        assertEquals(2, r.sent.size)
+        assertEquals(app.infra.core.AcMode.HEAT, r.s.state.mode)
+    }
+
+    @Test
+    fun aFailedSendGoesBackToTheLastStateTheUnitReceived() {
+        val r = Rig(AcFixtures.gree, on = true)
+        r.step(true); r.t.advance(1000) // 25 received
+        val received = r.s
+        r.step(true); r.t.advance(100) // 26 fails
+        r.fail()
+        assertEquals(received, r.s)
+        assertEquals(25f, r.s.state.temperature)
+    }
+
+    @Test
+    fun aFailureDropsThePendingFrame() {
+        val r = Rig(AcFixtures.gree, on = true)
+        r.step(true) // 25 sent
+        r.t.advance(50); r.step(true) // 26 waits
+        r.t.advance(50); r.fail()
+        r.t.advance(2000)
+        assertEquals(1, r.sent.size)
+        assertEquals(24f, r.s.state.temperature)
+    }
+
+    @Test
+    fun aPowerPressRightAfterAChangeDoesNotCountTheChangeAsReceived() {
+        val r = Rig(AcFixtures.gree, on = true)
+        val before = r.s
+        r.step(true) // 25 handed over
+        r.t.advance(50); r.power() // off handed over before 25's failure arrived
+        r.t.advance(50); r.fail() // 25's failure
+        assertEquals("unknown frames are not 'received'", before, r.s)
+        r.t.advance(50); r.fail() // and the off frame's
+        assertEquals(before, r.s)
+    }
+
+    @Test
+    fun aFailedPowerOnGoesBackToOff() {
+        val r = Rig(AcFixtures.gree)
+        r.step(true); r.t.advance(1000) // preview while off: nothing sent
+        val off = r.s
+        r.power(); r.t.advance(100); r.fail()
+        assertEquals(off, r.s)
+        assertEquals(false, r.s.power)
+    }
+
+    @Test
+    fun hidingDropsThePendingFrameAndShowsWhatTheUnitGot() {
+        val r = Rig(AcFixtures.gree, on = true)
+        r.step(false) // 23 sent
+        r.t.advance(100); r.step(false) // 22 waits
+        r.t.advance(100); r.step(false) // 21 waits
+        r.hide()
+        r.t.advance(2000)
+        assertEquals(1, r.sent.size)
+        assertEquals(23f, r.s.state.temperature)
+        // Nothing waiting: hiding changes nothing.
+        val shown = r.s
+        r.hide()
+        assertEquals(shown, r.s)
     }
 }

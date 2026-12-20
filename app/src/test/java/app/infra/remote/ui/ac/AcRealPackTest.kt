@@ -1,5 +1,6 @@
 package app.infra.remote.ui.ac
 
+import app.infra.remote.R
 import app.infra.core.AcMode
 import app.infra.core.AcRemote
 import app.infra.core.ButtonRemote
@@ -57,6 +58,8 @@ class AcRealPackTest {
         var aliasedSteps = 0
         val aliasExamples = ArrayList<String>()
         val oddTokens = HashMap<String, MutableSet<String>>()
+        var failedSends = 0
+        val verticalAsSwing = HashMap<String, MutableSet<String>>()
         val seen = HashSet<String>()
         for (b in lib.brands(DeviceCategory.AC)) for (cs in lib.codesets(DeviceCategory.AC, b.id)) {
             if (!seen.add(cs.ref)) continue
@@ -82,6 +85,11 @@ class AcRealPackTest {
                         val rnd = Random(cs.ref.hashCode())
                         AcChecks.walk(m, m.initial(), 300, rnd, cs.ref)
                         AcChecks.walk(m, m.restore(d.defaultState), 150, rnd, "${cs.ref} default")
+                        failedSends += AcChecks.failureWalk(m, m.restore(d.defaultState.copy(power = true)), 120, rnd, "${cs.ref} failures")
+                        // QA p2: the lists where "vertical" reads "Swing" (no horizontal axis next to it).
+                        if (m.swingKind == SwingKind.SEGMENTS && d.swings.any { it == "vertical" && AcLabels.swingRes(it, d.swings) == R.string.ac_swing_moving }) {
+                            verticalAsSwing.getOrPut(d.swings.joinToString(" | ")) { HashSet() } += cs.ref
+                        }
                         // Display strings: consecutive temperatures that a user can step through differ.
                         for (unit in TempUnit.entries) {
                             val shown = m.temps.map { AcUnits.display(it, d.fahrenheit, d.temperatureStep, unit).text }
@@ -161,6 +169,9 @@ class AcRealPackTest {
         otherTempExamples.forEach { notes.append("  $it\n") }
         notes.append("steps skipping a valid temperature because it repeats the previous frame: $aliasedSteps\n")
         aliasExamples.forEach { notes.append("  $it\n") }
+        notes.append("failed sends walked (each goes back to a state the unit received, or the one shown before): $failedSends\n")
+        notes.append("swing segment lists where \"vertical\" reads \"Swing\" (single on/off chips keep \"Up-down\"): ${verticalAsSwing.size}\n")
+        verticalAsSwing.entries.sortedByDescending { it.value.size }.forEach { notes.append("  ${it.key}: ${it.value.size} (${it.value.take(3).joinToString()})\n") }
         notes.append("\nunknown tokens (shown capitalised):\n")
         oddTokens.entries.sortedByDescending { it.value.size }.forEach { notes.append("  ${it.key}: ${it.value.size} (${it.value.take(3).joinToString()})\n") }
         notes.append("\nfailures:\n").append(failures.take(80).joinToString("\n"))

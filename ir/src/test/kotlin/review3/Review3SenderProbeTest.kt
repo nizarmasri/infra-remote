@@ -23,7 +23,7 @@ class Review3SenderProbeTest {
         DefaultIrSender(Encoders.default, tx, clock, cfg, startWorker = false)
     private fun DefaultIrSender.runUntil(ms: Long) = pump(ms * 1_000_000) { clock.advanceTo(it) }
 
-    /** Three 180 ms bursts with 30 ms gaps: 600 ms, over the 450 ms conservative budget. */
+    /** Three 180 ms bursts with 30 ms gaps: 600 ms, over the 480 ms call budget. */
     private fun longFrame(): IntArray {
         val out = ArrayList<Int>()
         for (s in 0 until 3) {
@@ -37,7 +37,7 @@ class Review3SenderProbeTest {
      * R3-IR1: a call that the HAL emits and then reports as failed (timeout, driver error after the write,
      * a vendor HAL that throws late) must never be sent again. The sender has no retry path: the failure is
      * reported once and the frame is emitted at most once. (Adapted from the adaptive-budget probe: the
-     * 600 ms frame is now split into calls within 450 ms, so the failure is injected on its first call.)
+     * 600 ms frame is now split into calls within the call budget, so the failure is injected on its first call.)
      */
     @Test
     fun aLongCallThatFailsAfterEmittingIsSentTwice() {
