@@ -1,8 +1,8 @@
 # Button library report (buttons.pack)
 
-Generated 2026-12-20 02:49 by `python3 -I tools/pipeline/buttons/build.py report`.
+Generated 2026-12-20 04:20 by `python3 -I tools/pipeline/buttons/build.py report`.
 
-Pack: **1.00 MB** (1,049,510 bytes), sha256 `d61fb7d148b606cd...`. SUPPORTED_PROTOCOLS.txt present: True.
+Pack: **1.00 MB** (1,049,661 bytes), sha256 `8aec4cc2c37c705c...`. SUPPORTED_PROTOCOLS.txt present: True.
 
 ## 1. Per category
 
@@ -96,7 +96,7 @@ All app keys of the first three code sets:
 | 1 | Samsung | netflix, youtube, prime_video, disney, hulu, rakuten, samsung_tv_plus | netflix, youtube, prime_video, disney, hulu, rakuten, samsung_tv_plus | - |
 | 2 | LG | netflix, prime_video, disney, rakuten, sling, ivi, kinopoisk, okko, lg_channels, apps | netflix, prime_video, disney, sling, kinopoisk, okko, lg_channels, apps | - |
 | 3 | Sony | netflix, youtube, google_play, apps | - | - |
-| 4 | TCL | netflix, youtube, prime_video, freeview, tcl_channel | netflix, youtube, prime_video, disney, hulu, apple_tv, sling, roku_channel, espn | - |
+| 4 | TCL | netflix, youtube, prime_video, tcl_channel, freeview | netflix, youtube, prime_video, disney, hulu, apple_tv, sling, roku_channel, espn | - |
 | 5 | Hisense | netflix, youtube, prime_video, disney, abc_iview, binge, deezer, kayo, stan, vidaa, apps | netflix, youtube, prime_video, disney, vudu, peacock, tubi, apps | - |
 | 6 | Xiaomi | - |  |  |
 | 7 | Panasonic | netflix, youtube, prime_video, rakuten, freeview, apps | - | netflix |
@@ -433,7 +433,7 @@ Merge: IRext RC5 remotes bit-order corrected 55, IRext back dropped 75, IRext ba
 
 | Section | Bytes |
 |---|---|
-| STRS | 263,954 |
+| STRS | 263,924 |
 | KEYS | 604 |
 | PROT | 296 |
 | PNAM | 60 |
@@ -442,5 +442,5 @@ Merge: IRext RC5 remotes bit-order corrected 55, IRext back dropped 75, IRext ba
 | CSET | 139,616 |
 | REFS | 52,356 |
 | MODL | 8,791 |
-| BODY | 555,082 |
+| BODY | 555,265 |
 

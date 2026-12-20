@@ -18983,6 +18983,13 @@
     "why": "malformed: bits: section bit counts differ: section 2 -1 bit(s)",
     "phase": 2,
     "round": "round2"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/low/-/-",
+    "why": "option-substituted: every fan/low cell decodes another option (the remote substitutes it in this mode): decode",
+    "phase": 2,
+    "round": "round3"
    }
   ],
   "smartir:codes/climate/1281.json": [
@@ -42288,6 +42295,17 @@
      "fan/high/half down/31"
     ],
     "why": "protocol ignores temperature in fan mode (192 cells)"
+   },
+   {
+    "op": "drop_values",
+    "axis": "swing",
+    "values": [
+     "half up",
+     "half down"
+    ],
+    "why": "labels both/half up/half down send one decoded swing code; both kept",
+    "phase": 2,
+    "round": "round3"
    }
   ],
   "smartir:codes/climate/3680.json": [
@@ -53995,6 +54013,13 @@
     "why": "malformed: bits: section bit counts differ: section 2 -1 bit(s)",
     "phase": 2,
     "round": "round2"
+   },
+   {
+    "op": "drop_cell",
+    "cell": "fan/low/-/-",
+    "why": "option-substituted: every fan/low cell decodes another option (the remote substitutes it in this mode): decode",
+    "phase": 2,
+    "round": "round3"
    }
   ],
   "smartir_lit:codes/climate/1281.json": [
@@ -74805,6 +74830,13 @@
     "drop_values": 27,
     "axis_none": 2,
     "temp_none": 26
+   }
+  },
+  {
+   "label": "round3",
+   "added": {
+    "drop_cell": 2,
+    "drop_values": 1
    }
   }
  ]

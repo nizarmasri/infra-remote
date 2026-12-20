@@ -417,22 +417,30 @@ class Data(unittest.TestCase):
 
     @unittest.skipUnless(os.path.exists(os.path.join(WORK, "merged.json")), "no merged data")
     def test_brand_order_follows_evidence_tiers(self):
-        """Per brand: own code sets by tier (captured / validated, then partial / unvalidated, then
-        capped), family code sets after the own non-capped ones, transmit-rule violators last."""
+        """Per brand: transmit-rule violators last; before them stateful code sets by audit trust
+        class (1 confirmed, 2 consistent but unverified, 3 findings remain), simple remotes after;
+        inside one trust class own code sets by tier (captured / validated, then partial /
+        unvalidated, then capped) and family code sets after the own non-capped ones."""
         with open(os.path.join(WORK, "merged.json")) as f:
             merged = json.load(f)
         sets = merged["codesets"]
         n_checked = 0
         for b in merged["brands"]:
+            ok = [h for h in b["codesets"] if not sets[h]["transmitRisk"]]
+            self.assertEqual(ok, b["codesets"][:len(ok)], b["slug"])
+            klass = [sets[h].get("trust", 2) if sets[h]["kind"] == "table" else 4 for h in ok]
+            self.assertEqual(klass, sorted(klass), b["slug"])
             fam = set(b.get("family", []))
-            own = [sets[h] for h in b["codesets"] if h not in fam and not sets[h]["transmitRisk"]]
-            tiers = [cs["tier"] for cs in own]
-            self.assertEqual(tiers, sorted(tiers, reverse=True), b["slug"])
             pos = {h: i for i, h in enumerate(b["codesets"])}
-            last_own_ok = max([pos[cs["hash"]] for cs in own if cs["tier"] >= 2], default=-1)
-            for h in fam:
-                if not sets[h]["transmitRisk"]:
-                    self.assertGreater(pos[h], last_own_ok, b["slug"])
+            for k in set(klass):
+                group = [h for h, kk in zip(ok, klass) if kk == k]
+                own = [sets[h] for h in group if h not in fam]
+                tiers = [cs["tier"] for cs in own]
+                self.assertEqual(tiers, sorted(tiers, reverse=True), (b["slug"], k))
+                last_own_ok = max([pos[cs["hash"]] for cs in own if cs["tier"] >= 2], default=-1)
+                for h in group:
+                    if h in fam:
+                        self.assertGreater(pos[h], last_own_ok, (b["slug"], k))
             n_checked += 1
         self.assertGreater(n_checked, 300)
         capped = [cs for cs in sets.values() if cs.get("capped")]

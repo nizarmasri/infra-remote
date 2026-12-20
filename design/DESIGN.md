@@ -845,6 +845,7 @@ The mock keyboard in `add-brand-search` and the status bar are stand-ins for sys
 
 > **Superseded (design QA L8):** the token tables above and `design/mockups/tokens.css` are the source of truth. The ink and LED values below were brought in line on 2026-12-20; `inkDim` and the key/app colours live only in the tables and `ui/theme/Colors.kt`.
 > **Superseded (review 3, R3-A1):** 6.16's no-emitter Test step ("shows the keys but pressing them shows snack_no_ir") is replaced by a statement page with "Save without testing" (`test_noir_*`, `test_save_untested`).
+> **Superseded (design re-verification 2026-12-20, N1/N3/N4/N5/N11):** the top row no longer follows the 3/2/1 rule: Power left, Input/Mode centre, ⋯ right, empty slots stay empty. A transport bar needs all three keys or a symmetric pair; other media keys are round keys in their columns. The d-pad circle needs 3+ arrows; fewer get round keys, a 64dp Left/Right rocker or the MENU rocker. The name hint is a caption only with 34dp free, otherwise a one-time 6s top snackbar. Before a body scrolls the transport keys move to More; a scrolling body pins the rail.
 
 ```kotlin
 @Immutable data class InfraColors(

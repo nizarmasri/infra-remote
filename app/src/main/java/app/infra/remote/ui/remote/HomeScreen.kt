@@ -214,13 +214,15 @@ private fun RemoteScreen(currentId: String, session: HomeSession) {
         val free = if (plan != null && !plan.scroll) plan.bodyHeight - plan.contentHeight else 0f
         val hintText = stringResource(R.string.remotes_hint)
         val hintShowing = snackbar.current?.message == hintText
-        val overHeader = free < 68f && !hintShowing
+        val overHeader = free < 68f
         SnackbarAtTop(if (overHeader) 2.dp else D.header + 8.dp)
         bodyPress[0] = { if (snackbar.current != null && (overHeader || hintShowing)) snackbar.dismiss() }
 
         // One-time hint until the Remotes sheet has been opened (D9). A caption in the free space above
         // the keys when 34dp are free (its 18sp line, scaled, plus 8dp either side: design QA N4);
-        // otherwise said once as a 6s snackbar under the header the first time a remote opens.
+        // otherwise said once as a 6s top snackbar the first time a remote opens. On those layouts the
+        // snackbar sits over the header row, so it never covers Power; it passes touches through, so a
+        // tap on it lands on the name pill and opens the switcher.
         val hintNeed = InfraType.caption.lineHeight.value * LocalDensity.current.fontScale + 16f
         val isAc = current?.category == DeviceCategory.AC
         val hintSeen = services.settings.remotesHintSeen

@@ -96,7 +96,7 @@ internal fun EditRemoteSheet(
                 Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+                    .padding(start = 20.dp, end = 20.dp),
             ) {
                 SearchField(
                     value = name,

@@ -207,7 +207,7 @@ def add_round(tsv_dir, label):
         elif r["class"] in ("temp-clamped", "option-substituted"):
             add(r["source"], {"op": "drop_cell", "cell": r["cell"], "why": "%s: %s" % (r["class"], r["problem"][:90])})
         elif r["class"] == "same-option" and r["cell"] == "-":
-            m = re.match(r"labels (\S+) send the same (fan|swing) code", r["problem"])
+            m = re.match(r"labels (.+?) send the same (fan|swing) code", r["problem"])
             if m:
                 labs = m.group(1).split("/")
                 add(r["source"], {"op": "drop_values", "axis": m.group(2), "values": labs[1:],
@@ -441,12 +441,15 @@ def _apply(t, stats, ops):
             flagged = set()
             for pat in op.get("cells", []):
                 flagged.update(where(pat))
-            # fan mode: the protocol ignores the temperature (the decoder's placeholder rule), so
-            # one flagged cell suffices; other modes: only when every cell is flagged
-            if not idx or not flagged or (op["mode"] != "fan" and set(idx) - flagged):
+            # the audit lists the cells whose label differs from the temperature the protocol
+            # sends; the unlisted ones must all carry that one temperature (fan mode: the decoder's
+            # placeholder rule, any flagged cell suffices)
+            unflagged = {orig[i][3] for i in set(idx) - flagged}
+            if not idx or not flagged or (op["mode"] != "fan" and len(unflagged) > 1):
                 note("temp_none(partial: not applied)", op["mode"])
                 continue
-            want = 75.0 if t.get("fahrenheit") else 24.0
+            want = next(iter(unflagged)) if (unflagged and op["mode"] != "fan") else (
+                75.0 if t.get("fahrenheit") else 24.0)
             best = {}
             for i in idx:
                 k = (cells[i][1], cells[i][2])
