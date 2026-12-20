@@ -34,8 +34,8 @@ Most IR remote apps bury the buttons under ads, sign-ins and menus. Infra opens 
 <p align="center">
   <img src="docs/screenshots/tv-samsung-dark.png" width="24%" alt="Samsung TV remote, dark theme">
   <img src="docs/screenshots/tv-samsung-light.png" width="24%" alt="Samsung TV remote, light theme">
+  <img src="docs/screenshots/tv-more-dark.png" width="24%" alt="More keys sheet">
   <img src="docs/screenshots/remotes-dark.png" width="24%" alt="Saved remotes">
-  <img src="docs/screenshots/empty-dark.png" width="24%" alt="First launch">
 </p>
 
 Every remote is laid out from the keys its code set really has, on the same three-column grid: power and input on top, app keys, d-pad, then volume and channel rails where your thumb rests. Everything else (number pad, inputs, picture and sound, colour keys) is one tap away under **More**.
@@ -60,6 +60,7 @@ An AC remote does not send "temperature up". It sends the complete state: mode, 
 
 <p align="center">
   <img src="docs/screenshots/add-type-light.png" width="24%" alt="Choose a device type">
+  <img src="docs/screenshots/add-brand-dark.png" width="24%" alt="Choose a brand">
   <img src="docs/screenshots/add-test-dark.png" width="24%" alt="Press Power to test">
   <img src="docs/screenshots/add-confirm-dark.png" width="24%" alt="Confirm a few more keys">
 </p>
