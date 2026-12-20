@@ -904,7 +904,7 @@ hand:
 | LG HOME `NEC1 4,251,67` (high) | on webOS it is `IR_KEY_MENU` -> Settings. It was Home only on 2011-2013 NetCast remotes | prefer 124 for webOS-era sets |
 | TCL APPS `RCA-38 15,236` (low) | 236 is Menu/Options (Harmony 552 models, a TCL remote capture, TCL firmware `KEY_MENU`) | drop. The new candidate 127 ("apps" in one capture; Flipper calls it "Tv services", Harmony "TCLHome") is held as B. TCL has three generation-specific Apps codes: 214, 127, 159 |
 | TCL ASSISTANT `RCA-38 15,92` (low, Flipper) | TCL's firmware names 92 `KEY_RC_RF_UNCONNECT`: the voice remote sends it over IR when unpaired, and on the TV it most likely opens the remote-pairing prompt, not Google Assistant | relabel as "pair remote" or drop |
-| LG LIVE_TV: round-2 F=15 | the code is certain (`IR_KEY_TV` -> InputTV, Flipper x6 "TV"), but calling the TV key "Live TV" is an interpretation | written as B and held. Ship it only if the owner accepts the label |
+| LG LIVE_TV: round-2 F=15 | the code is certain (`IR_KEY_TV` -> InputTV, Flipper x6 "TV"), but calling the TV key "Live TV" is an interpretation | written as B and held. Ship it only if the project accepts the label |
 | Hisense YOUTUBE `NEC1 0,191,90` (low) | 90 is Stop (Harmony 339 models, a Tasmota capture, Flipper EN3Y39H) | drop |
 | Philips TUBI `RC6 0,180` (low) | 180 is Search on EU TP Vision remotes (TPV firmware table, 65OLED803 list) | US remotes only |
 | Sharp YOUTUBE `NEC1 0,127,5` | Subtitle/DVD on newer UMC remotes | only the 2014-15 CHE/CFF models |

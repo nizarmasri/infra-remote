@@ -489,7 +489,7 @@ A key used in a slot is not repeated in the More sheet.
 2. **Apps**: count n after priority ordering.
    - n = 0: zone removed.
    - n = 1: one full-width app key (the app stays prominent; no holes).
-   - n = 2: one row, 2 equal columns. n = 3: one row, 3 equal columns with short labels (the owner's Netflix · YouTube · Prime case: `tv-rich-three-*.png`, verified to fit at 360 and 412dp). n = 4: 2×2. n = 5–6: 2 rows × 3 columns (short labels). n > 6: first five, and the sixth cell becomes "More apps" (opens More scrolled to Apps).
+   - n = 2: one row, 2 equal columns. n = 3: one row, 3 equal columns with short labels (the Netflix · YouTube · Prime case: `tv-rich-three-*.png`, verified to fit at 360 and 412dp). n = 4: 2×2. n = 5–6: 2 rows × 3 columns (short labels). n > 6: first five, and the sixth cell becomes "More apps" (opens More scrolled to Apps).
    - Grid gap 8; keys stretch to equal widths across the full content width.
 3. **D-pad**: drawn if at least one arrow exists (partial rules in 4.6). If absent, the nav row still renders (as a normal row) if it has keys.
 4. **Rail**: both rockers present → `SpaceBetween` (rockers at the outer columns, centre column in the middle). One rocker missing → the remaining rocker and the centre column sit as a centred group with 32dp between them. No rockers → the centre column keys become a normal three-slot row (MUTE centre, keypad right).
@@ -798,7 +798,7 @@ All at 412×915dp, rendered 2× (824×1830 PNG). Dark is the reference; light wh
 | `empty-dark.png`, `empty-light.png` | Empty state |
 | `tv-rich-dark.png`, `tv-rich-light.png` | TV remote, rich code set with app keys (VOL+ held, LED lit) |
 | `tv-rich-idle-*.png` | Same, idle (used beneath sheets) |
-| `tv-rich-three-dark.png`, `-light.png` | TV remote with three app keys (Netflix, YouTube, Prime: the owner's Samsung case) |
+| `tv-rich-three-dark.png`, `-light.png` | TV remote with three app keys (Netflix, YouTube, Prime: the Samsung reference case) |
 | `tv-sparse-dark.png`, `-light.png` | TV remote, sparse code set, inline number pad |
 | `number-pad-dark.png`, `-light.png` | Numbers sheet |
 | `more-keys-dark.png` | More keys sheet |

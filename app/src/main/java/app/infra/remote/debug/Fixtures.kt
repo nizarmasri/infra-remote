@@ -49,7 +49,7 @@ object Fixtures {
         ButtonRemote(tvCore(listOf(Keys.APP_NETFLIX, Keys.APP_YOUTUBE, Keys.APP_PRIME_VIDEO, Keys.APP_DISNEY)) + tvExtras())
     }
 
-    /** tv-rich-three: the owner's Samsung case, Netflix · YouTube · Prime. */
+    /** tv-rich-three: the Samsung reference case, Netflix · YouTube · Prime. */
     val three: ButtonRemote by lazy {
         ButtonRemote(tvCore(listOf(Keys.APP_NETFLIX, Keys.APP_YOUTUBE, Keys.APP_PRIME_VIDEO)) + tvExtras())
     }

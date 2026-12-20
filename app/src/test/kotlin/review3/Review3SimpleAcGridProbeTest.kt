@@ -12,7 +12,7 @@ import java.nio.channels.FileChannel
 
 /**
  * Review 3 (R3-K1 exposure): how many fixed-button AC sets have a preset grid long enough to scroll on the
- * owner's POCO (393.8 x ~730 dp body). Each grid row is a 64 dp key + 8 dp gap in 2 columns. Prints only.
+ * POCO X8 Pro Max (393.8 x ~730 dp body). Each grid row is a 64 dp key + 8 dp gap in 2 columns. Prints only.
  */
 class Review3SimpleAcGridProbeTest {
     @Test

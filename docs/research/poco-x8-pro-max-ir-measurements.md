@@ -27,4 +27,4 @@ Consequences for the app:
 - To confirm a transmission during USB debugging: `adb logcat -s ConsumerIrHal` shows Enter/Exit per send.
 
 Not verified: that an appliance reacts (no receiver was involved), and app-level behaviour on the phone
-(installing the app needs the owner's confirmation of the phone's "Install via USB" prompt).
+(installing the app needs a confirmation on the phone's "Install via USB" prompt).

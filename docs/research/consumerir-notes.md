@@ -1,6 +1,6 @@
 # Android ConsumerIrManager: how it really behaves (notes for Infra's transmit layer)
 
-Status: COMPLETE for the AOSP/kernel parts (2026-12-19). Items marked **UNVERIFIED** need a measurement on the owner's POCO X8 Pro Max.
+Status: COMPLETE for the AOSP/kernel parts (2026-12-19). Items marked **UNVERIFIED** need a measurement on a POCO X8 Pro Max.
 
 All quotes below were read from source text fetched on 2026-12-19:
 - `ConsumerIrService.java` (AOSP `main`, plus tags android-4.4_r1, 10.0.0_r1, 12.0.0_r1, 13.0.0_r1, 14.0.0_r1, 15.0.0_r1, 16.0.0_r1): https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/ConsumerIrService.java
@@ -75,7 +75,7 @@ No. Both HAL interfaces say: "The carrier should be turned off at the end of a t
 | LG G-series HAL (libcir_driver) | discrete 30000, 33000, 36000, 38000, 40000, 56000 (min == max) | passes through |
 | AOSP demo HAL / Cuttlefish | discrete 30000, 33000, 36000, 38000, 40000, 56000 | AIDL example only rejects carrier <= 0 |
 
-What the owner's POCO reports is **UNVERIFIED**: log `getCarrierFrequencies()` once on the device. Expect a single 30-60 kHz style range (Xiaomi convention) but code for discrete lists.
+What the POCO reports is **UNVERIFIED**: log `getCarrierFrequencies()` once on the device. Expect a single 30-60 kHz style range (Xiaomi convention) but code for discrete lists.
 
 Implications for the protocols in our database:
 - 33k (Thomson), 36k (RC5/RC6), 36.7k (Emerson), 37k-38.4k (most), 40k (Sony, Pioneer), 56k-58k (RCA 58k, Dish 57.6k, Panasonic_Old 57.6k) all fall inside 30-60 kHz.

@@ -40,7 +40,7 @@ The same remote platform is used by many brands, so a key found for one brand ap
 
 Practical rule for the data pipeline: **attach a key to a code set only when protocol, D and S all match**, and prefer `high` over `medium` over `low`. Because LG, Vizio and Hisense-US share `NEC1 4,251`, never copy a key across those three brands; key by brand as well.
 
-## 3. Quick picks for the owner's must-have buttons (Netflix, YouTube, Prime Video)
+## 3. Quick picks for the must-have buttons (Netflix, YouTube, Prime Video)
 
 | Brand / family | Netflix | YouTube | Prime Video | Confidence |
 |---|---|---|---|---|
