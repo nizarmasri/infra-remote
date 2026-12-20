@@ -142,8 +142,13 @@ class MainActivity : ComponentActivity() {
 
     private fun applySystemBars(dark: Boolean) {
         appliedDark = dark
-        val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        val status = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        val navigation = when (SystemBarLook.navigation(Build.VERSION.SDK_INT, dark)) {
+            SystemBarLook.Nav.LIGHT_ICONS_CLEAR -> SystemBarStyle.dark(Color.TRANSPARENT)
+            SystemBarLook.Nav.DARK_ICONS_CLEAR -> SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            SystemBarLook.Nav.LIGHT_ICONS_SCRIM -> SystemBarStyle.dark(SystemBarLook.LEGACY_NAV_SCRIM)
+        }
+        enableEdgeToEdge(statusBarStyle = status, navigationBarStyle = navigation)
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(if (dark) 0xFF0B0B0C.toInt() else 0xFFF4F3EF.toInt()))
     }
@@ -151,5 +156,22 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_REMOTE_ID = "remote_id"
         private const val KEY_STACK = "infra:stack"
+    }
+}
+
+/**
+ * Navigation bar look for (API level, app theme). Dark navigation-bar buttons are only reliable from
+ * API 27 (`windowLightNavigationBar`), so on API 24-26 a light theme gets a translucent black scrim
+ * behind the system's white buttons instead of a clear bar (they were invisible on the light body).
+ */
+internal object SystemBarLook {
+    const val LEGACY_NAV_SCRIM = 0x66000000
+
+    enum class Nav { LIGHT_ICONS_CLEAR, DARK_ICONS_CLEAR, LIGHT_ICONS_SCRIM }
+
+    fun navigation(sdk: Int, dark: Boolean): Nav = when {
+        dark -> Nav.LIGHT_ICONS_CLEAR
+        sdk >= 27 -> Nav.DARK_ICONS_CLEAR
+        else -> Nav.LIGHT_ICONS_SCRIM
     }
 }
