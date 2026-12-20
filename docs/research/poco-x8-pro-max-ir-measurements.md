@@ -26,5 +26,25 @@ Consequences for the app:
   snap-to-nearest policy (38 kHz) applies. The HAL also accepts unlisted values.
 - To confirm a transmission during USB debugging: `adb logcat -s ConsumerIrHal` shows Enter/Exit per send.
 
-Not verified: that an appliance reacts (no receiver was involved), and app-level behaviour on the phone
-(installing the app needs a confirmation on the phone's "Install via USB" prompt).
+## App-level results (release build 1.0.0, 2026-12-20)
+
+The signed release APK was installed over USB and driven on the phone; each press was matched against the vendor
+HAL log (`ConsumerIrHal`: "IRTX: Send to driver : Enter/Exit").
+
+| Check | Result |
+|---|---|
+| Emitter detection | detected: the app opens on "Add your first remote", not the no-infrared screen |
+| Cold start (`am start -W`, 5 runs after the first) | 125 to 162 ms, median 141 ms; 281 ms on the first launch after install |
+| Add flow end to end (TV, brand, Power, confirm keys, name, save) | completes; every press = exactly one HAL send |
+| 13 taps across 12 keys of the saved remote | one HAL send each (about 121 ms for an NEC frame with one repeat) |
+| Hold Vol+, Vol-, Ch+ and Ch- for 1.5 s each | 13 sends (12 in one run, which skipped a single slot), first resend after 216 ms, then every 108 ms (the NEC repeat period); none after release |
+| Hold a non-repeating key (Mute) | one send |
+| Carrier reaches the driver | 38 kHz remotes: HAL PWM period 228; a 36 kHz RC5 remote: period 241 (ratio 38/36) |
+| A command over the 480 ms budget (535 ms capture, five frames) | two HAL sends (392 ms and 64 ms); the second started 428 ms after the first, against 428.2 ms intended |
+| Crashes | none |
+
+Codes sent were for brands chosen not to match nearby equipment, so these results confirm the path from the app to
+the IR driver, not that a particular appliance reacts.
+
+Not verified here: that an appliance reacts (no receiver was involved), and air-conditioner frames on this phone
+(none were sent during the run).

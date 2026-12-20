@@ -95,7 +95,7 @@ Infra speaks **over 100 infrared protocols** (NEC, Samsung, Sony SIRC, RC5, RC6,
 Infra is **pre-release**.
 
 - Built and tested on Android emulators, with more than 350 automated tests covering the protocol encoders, the send engine, the library readers, the pairing flow and layout of every bundled remote.
-- The IR hardware behaviour of a POCO X8 Pro Max has been measured ([notes](docs/research/poco-x8-pro-max-ir-measurements.md)); full on-device testing is in progress.
+- Verified on a POCO X8 Pro Max down to the IR driver: one transmission per key press, hold-to-repeat on the protocol's own 108 ms rhythm, correct carrier, and a cold start of about 0.14 s ([measurements](docs/research/poco-x8-pro-max-ir-measurements.md)).
 - Codes come from community databases. They are cross-checked between sources, but they have not been tried against every appliance. If a remote does not work for your device, the pairing step lets you try the next one.
 - A signed APK will be attached to the first release.
 
