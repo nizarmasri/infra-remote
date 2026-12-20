@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- No Material/AppCompat theme: Compose draws everything. The window background is the body
+         colour of the active theme, so there is never a white flash before the first frame. -->
+    <style name="Theme.Infra" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/infra_bg</item>
+        <item name="android:colorBackground">@color/infra_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Infra glyph. 24dp grid, stroke 1.75dp, round caps/joins. Tint at use site. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M5.5 12a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0z" />
+</vector>

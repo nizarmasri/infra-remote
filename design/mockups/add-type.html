@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Add device: type</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); padding: 0 var(--s-margin); }
+  .tile { height: 152px; border-radius: var(--r-tile); background: var(--c-key); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile i[data-g] { width: 32px; height: 32px; }
+  .tile .t-heading { display: block; }
+  .tile .t-caption { color: var(--c-ink-2); display: block; margin-top: 2px; }
+  .row .t1 { font-weight: 500; }
+</style></head>
+<body><div class="phone">
+  <div class="screen">
+    <div class="app-bar"><div class="icon-btn"><i data-g="close"></i></div><span class="step t-caption">1 of 4</span></div>
+    <div class="page-head"><div class="t-title">What are you adding?</div></div>
+    <div class="tiles">
+      <div class="tile"><i data-g="device_tv"></i><div><span class="t-heading">TV</span><span class="t-caption">1,180 brands</span></div></div>
+      <div class="tile"><i data-g="device_ac"></i><div><span class="t-heading">Air conditioner</span><span class="t-caption">640 brands</span></div></div>
+    </div>
+    <div class="section-label t-micro">Other devices</div>
+    <div class="list">
+      <div class="row inset"><div class="lead"><i data-g="device_box"></i></div><div class="txt"><span class="t1">TV box or set-top box</span></div><span class="trail"><i data-g="chevron_right" class="sm"></i></span></div>
+      <div class="row inset"><div class="lead"><i data-g="device_soundbar"></i></div><div class="txt"><span class="t1">Soundbar or speaker</span></div><span class="trail"><i data-g="chevron_right" class="sm"></i></span></div>
+      <div class="row inset"><div class="lead"><i data-g="device_projector"></i></div><div class="txt"><span class="t1">Projector</span></div><span class="trail"><i data-g="chevron_right" class="sm"></i></span></div>
+      <div class="row inset"><div class="lead"><i data-g="device_fan"></i></div><div class="txt"><span class="t1">Fan</span></div><span class="trail"><i data-g="chevron_right" class="sm"></i></span></div>
+    </div>
+  </div>
+</div>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

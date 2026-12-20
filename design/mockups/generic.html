@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Generic remote: soundbar</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .remote { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--s-margin) var(--s-4); }
+  .row3 { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; justify-items: center; }
+  .feat { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-top: var(--s-6); }
+  .feat .lkey { height: var(--z-app); width: 100%; font-size: var(--t-label-size); }
+  .feat .lkey i[data-g] { color: var(--c-ink-2); }
+  .media { margin-top: var(--s-6); }
+  .rail { display: flex; justify-content: space-between; align-items: center; margin-top: var(--s-8); }
+  .rail .mid { display: flex; flex-direction: column; gap: var(--s-6); align-items: center; }
+</style></head>
+<body><div class="phone">
+  <div class="screen">
+    <div class="r-header"><div class="name-pill"><span class="led"></span><span class="name">Soundbar</span><i data-g="chevron_down"></i></div></div>
+    <div class="remote">
+      <div class="row3">
+        <div class="key power"><i data-g="power"></i></div>
+        <div class="lkey"><i data-g="input"></i>Input</div>
+        <div class="key"><i data-g="more"></i></div>
+      </div>
+      <div class="feat">
+        <div class="lkey">Movie</div><div class="lkey">Music</div>
+        <div class="lkey">Night</div><div class="lkey">Clear voice</div>
+        <div class="lkey">Surround</div><div class="lkey">Bluetooth</div>
+      </div>
+      <div class="row3 media">
+        <div class="key"><i data-g="previous"></i></div>
+        <div class="key"><i data-g="play_pause"></i></div>
+        <div class="key"><i data-g="next"></i></div>
+      </div>
+      <div class="rail">
+        <div class="rocker"><i data-g="plus"></i><span class="lbl t-micro">Vol</span><i data-g="minus"></i></div>
+        <div class="mid"><div class="key"><i data-g="mute"></i></div></div>
+        <div class="rocker"><i data-g="plus"></i><span class="lbl t-micro">Bass</span><i data-g="minus"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

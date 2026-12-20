@@ -1,0 +1,392 @@
+{
+ "brands": {
+  "akai": {
+   "first": {},
+   "first3": [],
+   "name": "Akai",
+   "rank": 33
+  },
+  "amazon": {
+   "first": {
+    "APP_DISNEY": "162",
+    "APP_NETFLIX": "95",
+    "APP_PRIME_VIDEO": "161"
+   },
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO"
+   ],
+   "name": "Amazon",
+   "rank": 21
+  },
+  "beko": {
+   "first": {},
+   "first3": [],
+   "name": "Beko",
+   "rank": 39
+  },
+  "blaupunkt": {
+   "first": {},
+   "first3": [],
+   "name": "Blaupunkt",
+   "rank": 34
+  },
+  "bush": {
+   "first": {
+    "APP_NETFLIX": "39",
+    "APP_YOUTUBE": "59"
+   },
+   "first3": [
+    "APP_NETFLIX",
+    "APP_YOUTUBE"
+   ],
+   "name": "Bush",
+   "rank": 37
+  },
+  "changhong": {
+   "first": {},
+   "first3": [],
+   "name": "Changhong",
+   "rank": 27
+  },
+  "element": {
+   "first": {
+    "APP_NETFLIX": "95",
+    "APP_YOUTUBE": "93"
+   },
+   "first3": [
+    "APP_NETFLIX",
+    "APP_YOUTUBE"
+   ],
+   "name": "Element",
+   "rank": 22
+  },
+  "emerson": {
+   "first": {},
+   "first3": [],
+   "name": "Emerson",
+   "rank": 31
+  },
+  "finlux": {
+   "first": {},
+   "first3": [],
+   "name": "Finlux",
+   "rank": 38
+  },
+  "funai": {
+   "first": {},
+   "first3": [],
+   "name": "Funai",
+   "rank": 29
+  },
+  "grundig": {
+   "first": {
+    "APP_DISNEY": "58",
+    "APP_NETFLIX": "46",
+    "APP_PRIME_VIDEO": "47",
+    "APP_YOUTUBE": "40"
+   },
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO",
+    "APP_YOUTUBE"
+   ],
+   "name": "Grundig",
+   "rank": 14
+  },
+  "haier": {
+   "first": {},
+   "first3": [],
+   "name": "Haier",
+   "rank": 12
+  },
+  "hisense": {
+   "first": {
+    "APP_DISNEY": "106",
+    "APP_NETFLIX": "45",
+    "APP_PRIME_VIDEO": "187",
+    "APP_YOUTUBE": "170"
+   },
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO",
+    "APP_YOUTUBE"
+   ],
+   "name": "Hisense",
+   "rank": 5
+  },
+  "hitachi": {
+   "first": {},
+   "first3": [
+    "APP_NETFLIX",
+    "APP_YOUTUBE"
+   ],
+   "name": "Hitachi",
+   "rank": 18
+  },
+  "insignia": {
+   "first": {},
+   "first3": [],
+   "name": "Insignia",
+   "rank": 19
+  },
+  "jvc": {
+   "first": {},
+   "first3": [],
+   "name": "JVC",
+   "rank": 17
+  },
+  "konka": {
+   "first": {},
+   "first3": [],
+   "name": "Konka",
+   "rank": 28
+  },
+  "lg": {
+   "first": {
+    "APP_DISNEY": "49",
+    "APP_NETFLIX": "86",
+    "APP_PRIME_VIDEO": "92"
+   },
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO"
+   ],
+   "name": "LG",
+   "rank": 2
+  },
+  "loewe": {
+   "first": {},
+   "first3": [],
+   "name": "Loewe",
+   "rank": 36
+  },
+  "magnavox": {
+   "first": {},
+   "first3": [],
+   "name": "Magnavox",
+   "rank": 30
+  },
+  "medion": {
+   "first": {
+    "APP_NETFLIX": "39",
+    "APP_PRIME_VIDEO": "62",
+    "APP_YOUTUBE": "41"
+   },
+   "first3": [
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO",
+    "APP_YOUTUBE"
+   ],
+   "name": "Medion",
+   "rank": 35
+  },
+  "nokia": {
+   "first": {},
+   "first3": [],
+   "name": "Nokia",
+   "rank": 40
+  },
+  "onn": {
+   "first": {
+    "APP_DISNEY": "12",
+    "APP_NETFLIX": "82",
+    "APP_PRIME_VIDEO": "75",
+    "APP_YOUTUBE": "86"
+   },
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO",
+    "APP_YOUTUBE"
+   ],
+   "name": "Onn",
+   "rank": 25
+  },
+  "panasonic": {
+   "first": {
+    "APP_NETFLIX": "242",
+    "APP_PRIME_VIDEO": "237",
+    "APP_YOUTUBE": "236"
+   },
+   "first3": [
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO",
+    "APP_YOUTUBE"
+   ],
+   "name": "Panasonic",
+   "rank": 7
+  },
+  "philips": {
+   "first": {
+    "APP_NETFLIX": "118",
+    "APP_PRIME_VIDEO": "186",
+    "APP_YOUTUBE": "121"
+   },
+   "first3": [
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO",
+    "APP_YOUTUBE"
+   ],
+   "name": "Philips",
+   "rank": 8
+  },
+  "polaroid": {
+   "first": {},
+   "first3": [],
+   "name": "Polaroid",
+   "rank": 32
+  },
+  "rca": {
+   "first": {},
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX"
+   ],
+   "name": "RCA",
+   "rank": 24
+  },
+  "roku": {
+   "first": {
+    "APP_DISNEY": "12",
+    "APP_NETFLIX": "82",
+    "APP_PRIME_VIDEO": "75",
+    "APP_YOUTUBE": "86"
+   },
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO",
+    "APP_YOUTUBE"
+   ],
+   "name": "Roku",
+   "rank": 20
+  },
+  "samsung": {
+   "first": {
+    "APP_DISNEY": "223",
+    "APP_NETFLIX": "243",
+    "APP_PRIME_VIDEO": "244"
+   },
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO"
+   ],
+   "name": "Samsung",
+   "rank": 1
+  },
+  "sanyo": {
+   "first": {},
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX"
+   ],
+   "name": "Sanyo",
+   "rank": 26
+  },
+  "sharp": {
+   "first": {},
+   "first3": [
+    "APP_NETFLIX"
+   ],
+   "name": "Sharp",
+   "rank": 9
+  },
+  "skyworth": {
+   "first": {},
+   "first3": [],
+   "name": "Skyworth",
+   "rank": 13
+  },
+  "sony": {
+   "first": {
+    "APP_NETFLIX": "124"
+   },
+   "first3": [
+    "APP_NETFLIX"
+   ],
+   "name": "Sony",
+   "rank": 3
+  },
+  "tcl": {
+   "first": {
+    "APP_NETFLIX": "239",
+    "APP_PRIME_VIDEO": "193",
+    "APP_YOUTUBE": "226"
+   },
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO",
+    "APP_YOUTUBE"
+   ],
+   "name": "TCL",
+   "rank": 4
+  },
+  "telefunken": {
+   "first": {
+    "APP_NETFLIX": "39",
+    "APP_PRIME_VIDEO": "62",
+    "APP_YOUTUBE": "41"
+   },
+   "first3": [
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO",
+    "APP_YOUTUBE"
+   ],
+   "name": "Telefunken",
+   "rank": 15
+  },
+  "thomson": {
+   "first": {},
+   "first3": [],
+   "name": "Thomson",
+   "rank": 16
+  },
+  "toshiba": {
+   "first": {},
+   "first3": [],
+   "name": "Toshiba",
+   "rank": 10
+  },
+  "vizio": {
+   "first": {
+    "APP_DISNEY": "31",
+    "APP_NETFLIX": "235",
+    "APP_PRIME_VIDEO": "234"
+   },
+   "first3": [
+    "APP_DISNEY",
+    "APP_NETFLIX",
+    "APP_PRIME_VIDEO"
+   ],
+   "name": "Vizio",
+   "rank": 11
+  },
+  "westinghouse": {
+   "first": {},
+   "first3": [],
+   "name": "Westinghouse",
+   "rank": 23
+  },
+  "xiaomi": {
+   "first": {},
+   "first3": [],
+   "name": "Xiaomi",
+   "rank": 6
+  }
+ },
+ "keys": [
+  "APP_NETFLIX",
+  "APP_YOUTUBE",
+  "APP_PRIME_VIDEO",
+  "APP_DISNEY"
+ ],
+ "note": "App-key coverage of the TV brands before the round-2 app-key merge (2026-12-20); read by report.py",
+ "pack_sha256": "28cc5c9d6143a4157948863320d6550d28e889dd35a5fa2637aa87d124886089"
+}

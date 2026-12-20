@@ -1,0 +1,11 @@
+{
+ "title": "IRext air conditioner binaries, decoded to state tables",
+ "homepage": "https://github.com/irext/database",
+ "license": "MIT",
+ "licenseClass": "permissive",
+ "notice": "IR code data and decoder from IRext (https://irext.net, https://github.com/irext), MIT License, Copyright (c) 2017-2019 IRext.",
+ "generatedWith": "Decoded at build time by tools/pipeline/ac-gen (own Python port of the MIT IRext decoder, irext/core 471f968)",
+ "evidence": "decoded",
+ "quality": 68,
+ "enabled": true
+}

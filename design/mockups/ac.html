@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><title>AC remote, stateful</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .remote { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--s-margin) var(--s-4); }
+  .readout-block { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 0 var(--s-4) 2px; }
+  .mode-line { display: flex; align-items: center; gap: 8px; color: var(--c-ink-2); }
+  .mode-line i[data-g] { width: 20px; height: 20px; }
+  .readout { display: flex; align-items: flex-start; margin: 6px 0 2px -6px; font-feature-settings: "tnum" 1; }
+  .readout .deg { font-size: 104px; line-height: 104px; font-weight: 300; color: var(--c-ink-3); margin: 10px 0 0 4px; }
+  .sub { color: var(--c-ink-2); }
+  .group { margin-top: var(--s-5); }
+  .group .t-micro { color: var(--c-ink-3); margin: 0 0 var(--s-2) 4px; display: block; }
+  .chips { display: flex; gap: var(--s-2); }
+  .bottom { display: flex; gap: var(--s-4); align-items: center; margin-top: var(--s-8); }
+  .hrocker { flex: 1; height: var(--z-key-lg); border-radius: var(--r-round); background: var(--c-key); display: flex; align-items: center; justify-content: space-between; padding: 0 26px; position: relative; }
+  .hrocker .lbl { position: absolute; left: 0; right: 0; text-align: center; color: var(--c-ink-3); }
+</style></head>
+<body><div class="phone">
+  <div class="screen">
+    <div class="r-header"><div class="name-pill"><span class="led"></span><span class="name">Bedroom AC</span><i data-g="chevron_down"></i></div></div>
+    <div class="remote">
+      <div class="readout-block">
+        <div class="mode-line t-label"><i data-g="cool"></i>Cooling</div>
+        <div class="readout"><span class="t-readout">24</span><span class="deg">°</span></div>
+              </div>
+      <div class="group"><span class="t-micro">Mode</span>
+        <div class="seg stack">
+          <div class="opt sel"><i data-g="cool"></i>Cool</div>
+          <div class="opt"><i data-g="heat"></i>Heat</div>
+          <div class="opt"><i data-g="dry"></i>Dry</div>
+          <div class="opt"><i data-g="fan"></i>Fan</div>
+          <div class="opt"><i data-g="auto"></i>Auto</div>
+        </div></div>
+      <div class="group"><span class="t-micro">Fan</span>
+        <div class="seg">
+          <div class="opt sel">Auto</div><div class="opt">Low</div><div class="opt">Mid</div><div class="opt">High</div>
+        </div></div>
+      <div class="group"><span class="t-micro">Swing</span>
+        <div class="chips">
+          <div class="chip sel"><i data-g="swing_vertical"></i>Up-down</div>
+          <div class="chip"><i data-g="swing_horizontal"></i>Side to side</div>
+        </div></div>
+      <div class="bottom">
+        <div class="key lg power"><i data-g="power" class="lg"></i></div>
+        <div class="hrocker"><i data-g="minus" class="lg"></i><span class="lbl t-micro">Temp</span><i data-g="plus" class="lg"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>/* v=off: unit is off. Power key neutral, readout dimmed, controls still adjustable (they preview the next "on"). */
+if (/v=off/.test(location.search)) { document.querySelector('.key.power').classList.remove('power');
+  document.querySelector('.mode-line').innerHTML = '<i data-g="power"></i>Off';
+  document.querySelector('.t-readout').style.color = 'var(--c-ink-dim)'; document.querySelector('.deg').style.color = 'var(--c-led-off)'; }</script>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

@@ -1,0 +1,14 @@
+# Baseline profile for Infra's own code (merged with the Compose libraries' profiles by AGP and
+# installed by androidx.profileinstaller). The app is small, so precompile all of it: the cold-start
+# path (MainActivity → InfraRoot → HomeScreen → ButtonRemoteBody/RemoteLayout, store, codec) and the
+# readers' snapshot decoders.
+HSPLapp/infra/remote/**;->**(**)**
+Lapp/infra/remote/**;
+HSPLapp/infra/core/**;->**(**)**
+Lapp/infra/core/**;
+HSPLapp/infra/lib/buttons/**;->**(**)**
+Lapp/infra/lib/buttons/**;
+HSPLapp/infra/lib/ac/**;->**(**)**
+Lapp/infra/lib/ac/**;
+HSPLapp/infra/ir/**;->**(**)**
+Lapp/infra/ir/**;

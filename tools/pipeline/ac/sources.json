@@ -1,0 +1,99 @@
+{
+  "_doc": "AC pipeline sources. Set enabled=false to exclude a source from parse/merge/pack (the cache is kept). licenseClass: permissive (MIT/CC0/BSD-like, attribution notice required), unclear (no explicit grant for most files), copyleft (GPL/LGPL: excluded from the shipped pack by default). Each fetch item is either {kind: gh-tarball, repo, ref} or {kind: url, url, sha256} or {kind: gh-raw, repo, ref, path}. Refs are pinned to commits so rebuilds are reproducible; bump them deliberately.",
+  "sources": {
+    "smartir": {
+      "enabled": true,
+      "title": "SmartIR climate device codes",
+      "homepage": "https://github.com/smartHomeHub/SmartIR",
+      "license": "MIT",
+      "licenseClass": "permissive",
+      "notice": "SmartIR device codes, Copyright (c) 2019 Vassilis Panos and contributors, MIT License. https://github.com/smartHomeHub/SmartIR",
+      "quality": 80,
+      "fetch": [
+        {
+          "kind": "gh-tarball",
+          "repo": "smartHomeHub/SmartIR",
+          "ref": "3dca407e3c475b57c02c08b97ae521a4ef0bbf43",
+          "file": "smartir.tar.gz"
+        }
+      ]
+    },
+    "smartir_lit": {
+      "enabled": true,
+      "title": "SmartIR fork by litinoveweedle (extra climate codes, invalid-file list)",
+      "homepage": "https://github.com/litinoveweedle/SmartIR",
+      "license": "MIT",
+      "licenseClass": "permissive",
+      "notice": "SmartIR device codes (litinoveweedle fork), Copyright (c) 2019 Vassilis Panos and contributors, MIT License. https://github.com/litinoveweedle/SmartIR",
+      "quality": 75,
+      "fetch": [
+        {
+          "kind": "gh-tarball",
+          "repo": "litinoveweedle/SmartIR",
+          "ref": "cbccf9c368c87dc53010193d5b748d25c34c3e09",
+          "file": "smartir_lit.tar.gz"
+        }
+      ]
+    },
+    "flipper_irdb": {
+      "enabled": true,
+      "title": "Flipper-IRDB air conditioner captures",
+      "homepage": "https://github.com/Lucaslhm/Flipper-IRDB",
+      "license": "unclear (factual data; CC0-1.0 since 2025-08-07, commit 2319685)",
+      "licenseClass": "unclear",
+      "notice": "Contains air conditioner captures from Flipper-IRDB (https://github.com/Lucaslhm/Flipper-IRDB) by Lucaslhm and contributors; contributions since August 2025 are CC0-1.0.",
+      "quality": 50,
+      "fetch": [
+        {
+          "kind": "gh-tarball",
+          "repo": "Lucaslhm/Flipper-IRDB",
+          "ref": "677dcea60a8bcfb4071062bbb6bf518768505628",
+          "file": "flipper_irdb.tar.gz"
+        }
+      ]
+    },
+    "extra": {
+      "enabled": true,
+      "title": "Hand-off state tables in tools/pipeline/ac/extra/<source>/ (intermediate JSON, see INTERMEDIATE.md); licence and notice per extra/<source>/SOURCE.json",
+      "homepage": "",
+      "license": "per file (license field)",
+      "licenseClass": "per-file",
+      "notice": "",
+      "quality": 60,
+      "fetch": []
+    },
+    "flipper_fw": {
+      "enabled": false,
+      "title": "Flipper Zero firmware universal AC lists (official, Unleashed, Momentum ac.ir)",
+      "homepage": "https://github.com/flipperdevices/flipperzero-firmware",
+      "license": "GPL-3.0 repositories (factual code lists, no separate data licence)",
+      "licenseClass": "copyleft",
+      "notice": "Universal remote code lists from the Flipper Zero firmware (flipperdevices/flipperzero-firmware), Unleashed and Momentum firmwares, GPL-3.0.",
+      "quality": 40,
+      "fetch": [
+        {
+          "kind": "gh-raw",
+          "repo": "flipperdevices/flipperzero-firmware",
+          "ref": "17eb22ca34c9d2e31964431523ceb989e8a7322b",
+          "path": "applications/main/infrared/resources/infrared/assets/ac.ir",
+          "file": "official_ac.ir"
+        },
+        {
+          "kind": "gh-raw",
+          "repo": "DarkFlippers/unleashed-firmware",
+          "ref": "5ba64455f1ea57b14d388924014e2b9473c47559",
+          "path": "applications/main/infrared/resources/infrared/assets/ac.ir",
+          "file": "unleashed_ac.ir"
+        },
+        {
+          "kind": "gh-raw",
+          "repo": "Next-Flip/Momentum-Firmware",
+          "ref": "d3f89dfe2ef6b01839201598e9be1590cba80322",
+          "path": "applications/main/infrared/resources/infrared/assets/ac.ir",
+          "file": "momentum_ac.ir"
+        }
+      ],
+      "disabledReason": "Licence decision: lists live in GPL-3.0 firmware repositories; not bundled. The adapter is kept: set enabled=true (and allowCopyleft=true) to re-enable."
+    }
+  }
+}

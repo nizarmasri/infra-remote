@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><title>TV remote, rich code set</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .remote { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--s-margin) var(--s-4); }
+  .row3 { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; justify-items: center; }
+  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-top: var(--s-5); }
+  .nav { display: flex; justify-content: center; margin-top: var(--s-6); }
+  .navrow { margin-top: var(--s-6); }
+  .rail { display: flex; justify-content: space-between; align-items: center; margin-top: var(--s-8); }
+  .rail .mid { display: flex; flex-direction: column; gap: var(--s-6); align-items: center; }
+</style></head>
+<body><div class="phone">
+  <div class="screen">
+    <div class="r-header"><div class="name-pill"><span class="led on"></span><span class="name">Living room TV</span><i data-g="chevron_down"></i></div></div>
+    <div class="remote">
+      <div class="row3">
+        <div class="key power"><i data-g="power"></i></div>
+        <div class="lkey"><i data-g="input"></i>Input</div>
+        <div class="key"><i data-g="more"></i></div>
+      </div>
+      <div class="apps">
+        <div class="app"><span class="sw" style="background:var(--app-netflix)"></span>Netflix</div>
+        <div class="app"><span class="sw" style="background:var(--app-youtube)"></span>YouTube</div>
+        <div class="app"><span class="sw" style="background:var(--app-prime)"></span>Prime Video</div>
+        <div class="app"><span class="sw" style="background:var(--app-disney)"></span>Disney+</div>
+      </div>
+      <div class="nav">
+        <div class="dpad">
+          <i data-g="chevron_up" class="arr up"></i><i data-g="chevron_down" class="arr down"></i>
+          <i data-g="chevron_left" class="arr left"></i><i data-g="chevron_right" class="arr right"></i>
+          <div class="ok">OK</div>
+        </div>
+      </div>
+      <div class="row3 navrow">
+        <div class="key"><i data-g="back"></i></div>
+        <div class="key"><i data-g="home"></i></div>
+        <div class="key"><i data-g="menu"></i></div>
+      </div>
+      <div class="rail">
+        <div class="rocker"><span class="half-pressed top"></span><i data-g="plus"></i><span class="lbl t-micro">Vol</span><i data-g="minus"></i></div>
+        <div class="mid">
+          <div class="key"><i data-g="mute"></i></div>
+          <div class="key"><i data-g="keypad"></i></div>
+        </div>
+        <div class="rocker"><i data-g="chevron_up"></i><span class="lbl t-micro">Ch</span><i data-g="chevron_down"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>/* v=three: the owner's Samsung case, three app keys in one row with short labels */
+if (/v=three/.test(location.search)) { var a=document.querySelector('.apps'); a.style.gridTemplateColumns='repeat(3, 1fr)';
+  a.children[3].remove(); a.children[2].lastChild.textContent='Prime'; }</script>
+<script>/* v=idle: no pressed state, LED off (used beneath sheets) */
+if (/v=idle/.test(location.search)) { document.querySelectorAll('.half-pressed').forEach(function(e){e.remove()}); document.querySelectorAll('.led.on').forEach(function(e){e.classList.remove('on')}); }</script>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Serialised access to the ONE shared Android emulator (serial emulator-5554).
+#
+#   tools/emu <command> [args...]
+#
+# Runs the command while holding the emulator lock, with ANDROID_SERIAL=emulator-5554 exported so
+# plain `adb ...` talks to the emulator (never to a physical phone). Several engineers share this
+# emulator, so every invocation must be short (under ~2 minutes) and self-contained: install the APK
+# you want, launch the screen you want, capture, all inside the same invocation. Do not assume the
+# emulator is in the state you left it in.
+#
+# Example:
+#   tools/emu sh -c 'adb install -r app/build/outputs/apk/debug/app-debug.apk && \
+#       adb shell am start -S -n app.infra.remote/.MainActivity && sleep 2 && \
+#       adb exec-out screencap -p > /tmp/x.png'
+cd "$(dirname "$0")/.." || exit 1
+tools/emu-start.sh >/dev/null 2>&1 || { echo "emulator is not available" >&2; exit 1; }
+export ANDROID_SERIAL=emulator-5554
+exec /usr/bin/lockf -k -t 900 .emu.lock "$@"

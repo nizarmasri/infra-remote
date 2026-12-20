@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><title>TV: more keys sheet (expanded)</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .sheet { top: 64px; }
+  .body { flex: 1; overflow: hidden; padding: 0 var(--s-margin); }
+  .find { margin: var(--s-1) 0 var(--s-2); }
+  .find .field { height: 44px; border-radius: 14px; font-size: var(--t-body-size); }
+  .find .field i[data-g] { width: 20px; height: 20px; }
+  .sec { color: var(--c-ink-3); margin: var(--s-5) 0 var(--s-3) 2px; display: block; }
+  .transport { display: grid; grid-template-columns: repeat(5, var(--z-key)); justify-content: space-between; row-gap: var(--s-3); }
+  .colours { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-2); }
+  .ckey { height: var(--z-key-sm); border-radius: var(--r-round); background: var(--c-key); display: flex; align-items: center; justify-content: center; }
+  .ckey span { width: 22px; height: 6px; border-radius: 3px; }
+  .flow { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .flow .lkey { min-width: 0; padding: 0 16px; }
+  .flow .lkey.txt { padding: 0 18px; }
+</style></head>
+<body><div class="phone">
+  <img data-under="tv-rich-idle" alt="">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head"><span class="t-heading">More keys</span><span class="icon-btn"><i data-g="close"></i></span></div>
+    <div class="body">
+      <div class="find"><div class="field"><i data-g="search"></i><span class="ph">Find a key</span></div></div>
+      <span class="sec t-micro">Playback</span>
+      <div class="transport">
+        <div class="key"><i data-g="previous"></i></div><div class="key"><i data-g="rewind"></i></div><div class="key"><i data-g="play_pause"></i></div><div class="key"><i data-g="fast_forward"></i></div><div class="key"><i data-g="next"></i></div>
+        <div class="key"><i data-g="stop"></i></div><div class="key"><i data-g="record"></i></div>
+      </div>
+      <span class="sec t-micro">Colour keys</span>
+      <div class="colours">
+        <div class="ckey"><span style="background:var(--c-key-red)"></span></div><div class="ckey"><span style="background:var(--c-key-green)"></span></div>
+        <div class="ckey"><span style="background:var(--c-key-yellow)"></span></div><div class="ckey"><span style="background:var(--c-key-blue)"></span></div>
+      </div>
+      <span class="sec t-micro">Inputs</span>
+      <div class="flow">
+        <div class="lkey txt">TV</div><div class="lkey txt">HDMI 1</div><div class="lkey txt">HDMI 2</div><div class="lkey txt">HDMI 3</div><div class="lkey txt">AV</div><div class="lkey txt">USB</div>
+      </div>
+      <span class="sec t-micro">Other</span>
+      <div class="flow">
+        <div class="lkey"><i data-g="aspect"></i>Aspect</div><div class="lkey"><i data-g="exit"></i>Exit</div><div class="lkey"><i data-g="guide"></i>Guide</div>
+        <div class="lkey"><i data-g="info"></i>Info</div><div class="lkey"><i data-g="picture_mode"></i>Picture</div><div class="lkey"><i data-g="pip"></i>PIP</div>
+        <div class="lkey"><i data-g="sleep"></i>Sleep</div><div class="lkey"><i data-g="sound_mode"></i>Sound</div><div class="lkey"><i data-g="subtitle"></i>Subtitles</div>
+        <div class="lkey txt">E-Manual</div><div class="lkey txt">3D</div><div class="lkey txt">Ambient</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

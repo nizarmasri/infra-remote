@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher label of the debug variant (design QA L10), so testers never open the wrong build. -->
+    <string name="app_name" translatable="false">Infra dbg</string>
+</resources>

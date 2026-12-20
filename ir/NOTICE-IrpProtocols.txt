@@ -1,0 +1,9 @@
+Infra's IR protocol definitions (ir/src/main/kotlin/app/infra/ir/IrpDefinitions.kt) are derived
+from IrpProtocols.xml, part of IrpTransmogrifier by Bengt Martensson
+(https://github.com/bengtmartensson/IrpTransmogrifier, file version 2026-08-15).
+Only that data file is used; no IrpTransmogrifier code is included. The file carries this notice:
+
+    Copying and distribution of this file, with or without modification,
+    are permitted in any medium without royalty provided the copyright
+    notice and this notice are preserved.  This file is offered as-is,
+    without any warranty.

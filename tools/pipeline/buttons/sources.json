@@ -1,0 +1,205 @@
+{
+  "_comment": [
+    "Sources of the button-device library (TVs, set-top boxes and players, projectors, audio, fans).",
+    "Set enabled=false to exclude a source; run `python3 -I tools/pipeline/buttons/build.py all` to rebuild.",
+    "licence_class: permissive = redistributable with attribution; permissive-notice = redistributable but",
+    "the product must show a notice (and other conditions, see ATTRIBUTION.md); unclear = no explicit grant",
+    "for most files: only factual code values are imported; copyleft = only factual code values imported.",
+    "role: codes = contributes code sets; ranking = only used to order code sets (never shipped)."
+  ],
+  "recognizer": {
+    "_comment": "Gradle task of the :ir module that identifies raw captures (ir/build.gradle.kts, ir/IMPORT_MAPPING.md section 5).",
+    "gradle_task": ":ir:recognize",
+    "args": [
+      "-Pin={in}",
+      "-Pout={out}"
+    ]
+  },
+  "sources": [
+    {
+      "id": "irdb",
+      "name": "probonopd/irdb",
+      "enabled": true,
+      "role": "codes",
+      "licence_class": "permissive-notice",
+      "licence": "irdb licence (custom, permissive with conditions)",
+      "url": "https://github.com/probonopd/irdb",
+      "fetch": {
+        "kind": "gh_tarball",
+        "repo": "probonopd/irdb",
+        "ref": "master"
+      }
+    },
+    {
+      "id": "flipper_irdb",
+      "name": "Flipper-IRDB native folders: files added since 2025-08-07",
+      "enabled": true,
+      "role": "codes",
+      "licence_class": "permissive",
+      "licence": "CC0-1.0 (contributions since commit 2319685, 2025-08-07)",
+      "url": "https://github.com/Lucaslhm/Flipper-IRDB",
+      "fetch": {
+        "kind": "gh_tarball",
+        "repo": "Lucaslhm/Flipper-IRDB",
+        "ref": "main"
+      }
+    },
+    {
+      "id": "flipper_irdb_legacy",
+      "name": "Flipper-IRDB native folders: files from before 2025-08-07",
+      "enabled": true,
+      "role": "codes",
+      "subset_of": "flipper_irdb",
+      "licence_class": "unclear",
+      "licence": "No stated licence (contributed before the CC0 grant); only factual code values and button names are imported",
+      "url": "https://github.com/Lucaslhm/Flipper-IRDB",
+      "fetch": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "irext",
+      "name": "IRext database (non-AC categories)",
+      "enabled": true,
+      "role": "codes",
+      "licence_class": "permissive",
+      "licence": "MIT (Copyright (c) 2019 IRext)",
+      "url": "https://github.com/irext/database",
+      "fetch": {
+        "kind": "url",
+        "url": "https://media.githubusercontent.com/media/irext/database/master/db/irext_db_20260929_sqlite3.db",
+        "name": "irext.db",
+        "sha256": "fc9507bb6a0bd65fb7d407b7a65287e66ccaa00f80067ae9cc7a425cdfaca571",
+        "licence_file": [
+          "irext/database",
+          "master",
+          "LICENSE"
+        ]
+      }
+    },
+    {
+      "id": "smartir",
+      "name": "SmartIR (media_player and fan codes)",
+      "enabled": true,
+      "role": "codes",
+      "licence_class": "permissive",
+      "licence": "MIT (Copyright (c) 2019 Vassilis Panos)",
+      "url": "https://github.com/smartHomeHub/SmartIR",
+      "fetch": {
+        "kind": "gh_tarball",
+        "repo": "smartHomeHub/SmartIR",
+        "ref": "master"
+      }
+    },
+    {
+      "id": "app_keys",
+      "name": "App-key cross-check (docs/research/app-keys.tsv and app-keys-round2.tsv, corroborated rows)",
+      "enabled": true,
+      "role": "crosscheck",
+      "licence_class": "factual",
+      "licence": "Facts (code values) confirmed by an included source (Flipper-IRDB or irdb) or by two independent sources; not a bundled database",
+      "url": "docs/research/app-keys.md, docs/research/app-keys-round2.md",
+      "fetch": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "app_keys_single_source",
+      "name": "App-key rows backed by a single (non-bundled) source",
+      "enabled": false,
+      "role": "crosscheck",
+      "licence_class": "unclear",
+      "licence": "Rows seen only in the Logitech Harmony archive dump; off by default (owner decision)",
+      "url": "docs/research/app-keys.md",
+      "fetch": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "flipper_universal",
+      "name": "Flipper Zero firmware universal remote lists (official, Unleashed, Momentum)",
+      "enabled": true,
+      "role": "ranking",
+      "licence_class": "copyleft",
+      "licence": "GPL-3.0 repositories; used only to rank code sets, no data shipped",
+      "url": "https://github.com/flipperdevices/flipperzero-firmware",
+      "fetch": {
+        "kind": "gh_files",
+        "files": [
+          [
+            "flipperdevices/flipperzero-firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/tv.ir",
+            "ofw_tv.ir"
+          ],
+          [
+            "flipperdevices/flipperzero-firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/audio.ir",
+            "ofw_audio.ir"
+          ],
+          [
+            "flipperdevices/flipperzero-firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/projector.ir",
+            "ofw_projector.ir"
+          ],
+          [
+            "DarkFlippers/unleashed-firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/tv.ir",
+            "unl_tv.ir"
+          ],
+          [
+            "DarkFlippers/unleashed-firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/audio.ir",
+            "unl_audio.ir"
+          ],
+          [
+            "DarkFlippers/unleashed-firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/fans.ir",
+            "unl_fans.ir"
+          ],
+          [
+            "DarkFlippers/unleashed-firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/projectors.ir",
+            "unl_projectors.ir"
+          ],
+          [
+            "Next-Flip/Momentum-Firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/tv.ir",
+            "mntm_tv.ir"
+          ],
+          [
+            "Next-Flip/Momentum-Firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/audio.ir",
+            "mntm_audio.ir"
+          ],
+          [
+            "Next-Flip/Momentum-Firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/bluray_dvd.ir",
+            "mntm_bluray_dvd.ir"
+          ],
+          [
+            "Next-Flip/Momentum-Firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/fans.ir",
+            "mntm_fans.ir"
+          ],
+          [
+            "Next-Flip/Momentum-Firmware",
+            "dev",
+            "applications/main/infrared/resources/infrared/assets/projectors.ir",
+            "mntm_projectors.ir"
+          ]
+        ]
+      }
+    }
+  ]
+}

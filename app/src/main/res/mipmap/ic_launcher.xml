@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy (API 24-25) launcher icon: the adaptive artwork's visible 72dp window on a rounded tile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <path
+        android:fillColor="#FF161618"
+        android:pathData="M16,0 L56,0 A16,16 0 0 1 72,16 L72,56 A16,16 0 0 1 56,72 L16,72 A16,16 0 0 1 0,56 L0,16 A16,16 0 0 1 16,0 Z" />
+    <group android:translateX="-18" android:translateY="-18">
+        <path
+            android:fillColor="#FFF3F2EE"
+            android:pathData="M45.32,48.7 A7.46,7.46 0 0 1 52.78,56.16 L52.78,71.09 A7.46,7.46 0 0 1 37.86,71.09 L37.86,56.16 A7.46,7.46 0 0 1 45.32,48.7 Z" />
+        <path
+            android:fillColor="#FFFF4D1F"
+            android:pathData="M59.46,35.73 A6.28,6.28 0 1 0 72.03,35.73 A6.28,6.28 0 1 0 59.46,35.73 Z" />
+    </group>
+</vector>

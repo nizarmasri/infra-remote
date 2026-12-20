@@ -1,0 +1,71 @@
+// "Open-source licences" (Settings > About), rendered by ui/settings/Credits.kt.
+// Each entry: "# " name, the next line = licence and holder, then either "@<raw resource name>" (the
+// full text lives in res/raw/<name>.txt) or "~" lines holding the text inline. "//" lines are ignored.
+// Texts are reflowed on screen: blank lines separate paragraphs.
+
+# Host Grotesk
+SIL Open Font License 1.1 · Element Type
+@licence_ofl
+
+# Lucide icons
+ISC License · Lucide Contributors; some icons from Feather, MIT
+@licence_lucide
+
+# Android Jetpack: AndroidX and Compose
+Apache License 2.0 · The Android Open Source Project
+@licence_apache
+
+# Kotlin and kotlinx.coroutines
+Apache License 2.0 · JetBrains s.r.o. and Kotlin contributors
+@licence_apache
+
+# irdb
+irdb licence · Simon Peter and contributors
+~irdb
+~Copyright (c) 2013-15 Simon Peter and contributors
+~
+~You may include this database and derivative works with your software (e.g., app) and/or access this database over network from your commercial or non-commercial software (e.g., app) or embedded hardware (subsequently called "your product") provided that:
+~
+~1. Prior to using this database in your product, you will inform the irdb project about your product by opening an issue on https://github.com/probonopd/irdb/issues
+~
+~2. The following notice shall be included in your product: `Contains/accesses irdb by Simon Peter and contributors, used under permission. For licensing details and for information on how to contribute to the database, see https://github.com/probonopd/irdb`
+~
+~3. You will make available up to three fully licensed copies/units of your product to the irdb team, represented by Simon Peter, free of charge (incuding shipping and handling) upon request.
+~
+~If you fail to comply with the terms of the license above, your permission to include or access this database is revoked.
+~
+~THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+# IRext
+MIT License · Copyright (c) 2017-2019 IRext
+~MIT License
+~
+~Copyright (c) 2017-2019 IRext
+~
+~Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+~
+~The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+~
+~THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+# SmartIR
+MIT License · Copyright (c) 2019 Vassilis Panos
+~MIT License
+~
+~Copyright (c) 2019 Vassilis Panos
+~
+~Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+~
+~The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+~
+~THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+# IrpProtocols.xml
+GNU All-Permissive License · Bengt Martensson (IrpTransmogrifier)
+~Infra's IR protocol definitions are derived from IrpProtocols.xml, part of IrpTransmogrifier by Bengt Martensson (https://github.com/bengtmartensson/IrpTransmogrifier). Only that data file is used; no IrpTransmogrifier code is included. The file carries this notice:
+~
+~Copying and distribution of this file, with or without modification, are permitted in any medium without royalty provided the copyright notice and this notice are preserved. This file is offered as-is, without any warranty.
+
+# Flipper-IRDB
+CC0 1.0 Universal for contributions since 2025-08-07
+~Contributions to Flipper-IRDB (https://github.com/Lucaslhm/Flipper-IRDB) since 2025-08-07 are dedicated to the public domain under CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/legalcode

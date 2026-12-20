@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The copy deck of design/DESIGN.md section 8, verbatim. Curly quotes/apostrophes, real minus (−),
+     single-character ellipsis (…). Shared by every screen: add strings here, never rename. -->
+<resources>
+    <string name="app_name" translatable="false">Infra</string>
+
+    <!-- 8.1 Screens and components -->
+    <string name="remote_switch_cd">%1$s, switch remote</string>
+    <string name="sheet_remotes_title">Remotes</string>
+    <string name="sheet_remotes_edit">Edit</string>
+    <string name="row_add_device">Add device</string>
+    <string name="row_settings">Settings</string>
+    <string name="empty_title">Add your first remote</string>
+    <string name="empty_body">Your phone’s IR blaster can control almost any TV or air conditioner. Pick one to start.</string>
+    <string name="empty_tile_tv">TV</string>
+    <string name="empty_tile_tv_caption">Samsung, LG, Sony…</string>
+    <string name="empty_tile_ac">Air conditioner</string>
+    <string name="empty_tile_ac_caption">Gree, Daikin, Midea…</string>
+    <string name="empty_other">Other device</string>
+    <string name="add_step">%1$d of 4</string>
+    <string name="add_type_title">What are you adding?</string>
+    <string name="add_type_brands">%1$s brands</string>
+    <string name="add_type_other">Other devices</string>
+
+    <string name="type_tv">TV</string>
+    <string name="type_ac">Air conditioner</string>
+    <string name="type_box">TV box or set-top box</string>
+    <string name="type_soundbar">Soundbar or speaker</string>
+    <string name="type_projector">Projector</string>
+    <string name="type_fan">Fan</string>
+    <string name="type_tv_short">TV</string>
+    <string name="type_ac_short">AC</string>
+    <string name="type_box_short">TV box</string>
+    <string name="type_soundbar_short">Soundbar</string>
+    <string name="type_projector_short">Projector</string>
+    <string name="type_fan_short">Fan</string>
+    <string name="type_tv_inline">TV</string>
+    <string name="type_ac_inline">air conditioner</string>
+    <string name="type_box_inline">TV box</string>
+    <string name="type_soundbar_inline">soundbar</string>
+    <string name="type_projector_inline">projector</string>
+    <string name="type_fan_inline">fan</string>
+
+    <string name="brand_title">Which brand is your %1$s?</string>
+    <string name="brand_search_hint">Search %1$s brands</string>
+    <string name="brand_popular">Popular</string>
+    <string name="brand_popular_tag">Popular</string>
+    <string name="brand_none_title">No brand called “%1$s”</string>
+    <string name="brand_none_body">Check the spelling, or try the name on the back of your remote.</string>
+
+    <string name="test_title_power">Point at your %1$s and press Power</string>
+    <string name="test_body_power">Infra will try each %1$s remote until one works.</string>
+    <string name="test_counter">Remote %1$d of %2$d</string>
+    <string name="test_hint_press">Press the button, then tell us what happened.</string>
+    <string name="test_hint_long">Still nothing? Check the %1$s’s IR window is in view.</string>
+    <string name="test_confirm_body_power">If your %1$s turned off, press Power to turn it back on, then try the others.</string>
+    <string name="test_confirm_hint">Press the buttons, then tell us what happened.</string>
+    <string name="test_retest_title">Try these buttons</string>
+    <string name="test_retest_body">These remotes share your saved remote’s Power button but differ elsewhere.</string>
+    <string name="test_power_fails">Power doesn’t work</string>
+    <string name="test_variant">Variant %1$d of %2$d</string>
+    <string name="test_noir_title">No infrared on this phone</string>
+    <string name="test_noir_body">This phone can’t send infrared, so buttons can’t be tested.</string>
+    <string name="test_noir_save_body">You can still save the most likely %1$s remote.</string>
+    <string name="test_save_untested">Save without testing</string>
+    <string name="test_send_failed_title">That didn’t send</string>
+    <string name="test_send_failed">Press %1$s again, or try the next remote.</string>
+    <string name="test_counter_likely">Remote %1$d of %2$d · most likely first</string>
+    <string name="test_q_power_tv">Did the %1$s turn on or off?</string>
+    <string name="test_q_power_ac">Did the air conditioner beep or turn on?</string>
+    <!-- Fallback test keys (code sets without Power), requested by the add engineer -->
+    <string name="test_title_key">Point at your %1$s and press %2$s</string>
+    <string name="test_q_power_on">Did the %1$s turn on?</string>
+    <string name="test_q_power_off">Did the %1$s turn off?</string>
+    <string name="test_q_vol_up">Did the volume go up?</string>
+    <string name="test_q_mute">Did the sound mute?</string>
+    <string name="test_q_channel">Did the channel change?</string>
+    <string name="test_q_other">Did the %1$s respond?</string>
+    <string name="test_q_ac_off">Did the air conditioner beep or turn off?</string>
+    <string name="test_q_ac_other">Did the air conditioner beep?</string>
+    <string name="test_models">Fits models like %1$s, %2$s</string>
+    <string name="test_models_one">Fits models like %1$s</string>
+    <string name="test_no">No, try next</string>
+    <string name="test_yes">Yes</string>
+    <string name="test_confirm_title">Power works. Try a few more.</string>
+    <string name="test_confirm_body">Some remotes share a power button but differ elsewhere.</string>
+    <string name="test_confirm_title_ac">Now try the temperature</string>
+    <string name="test_q_confirm">Did they all work?</string>
+    <string name="test_confirm_no">Not all</string>
+    <string name="test_confirm_yes">All worked</string>
+    <string name="test_done_title">No more %1$s remotes to try</string>
+    <string name="test_done_body">Your %1$s may be listed under another brand name, or it may not use infrared.</string>
+    <string name="test_done_restart">Start over</string>
+    <string name="test_done_other_brand">Choose another brand</string>
+    <string name="test_stop_title">Stop testing?</string>
+    <string name="test_stop_body">You’ve tried %1$d of %2$d %3$s remotes. If you leave now, you’ll start again from the first one.</string>
+    <string name="test_stop_leave">Stop</string>
+    <string name="test_stop_stay">Keep testing</string>
+
+    <string name="name_title">Name this remote</string>
+    <string name="name_rooms">Or pick a room</string>
+    <string name="room_living">Living room</string>
+    <string name="room_bedroom">Bedroom</string>
+    <string name="room_kitchen">Kitchen</string>
+    <string name="room_office">Office</string>
+    <string name="room_kids">Kids’ room</string>
+    <string name="name_save">Save remote</string>
+
+    <string name="manage_title">Remotes</string>
+    <string name="manage_hint">Tap a remote to rename it. Hold and drag to reorder.</string>
+    <string name="manage_add">Add device</string>
+    <string name="manage_subtitle">%1$s · %2$s</string>
+    <string name="edit_title">Edit remote</string>
+    <string name="edit_retest">Test buttons again</string>
+    <string name="edit_retest_sub">Find a better match for this device</string>
+    <string name="edit_delete">Delete remote</string>
+    <string name="edit_save">Save</string>
+    <string name="snack_deleted">%1$s deleted</string>
+    <string name="snack_undo">Undo</string>
+
+    <string name="numbers_title">Numbers</string>
+    <string name="more_title">More keys</string>
+    <string name="more_find">Find a key</string>
+    <string name="more_none">No key called “%1$s”</string>
+    <string name="more_sec_playback">Playback</string>
+    <string name="more_sec_colours">Colour keys</string>
+    <string name="more_sec_inputs">Inputs</string>
+    <string name="more_sec_apps">Apps</string>
+    <string name="more_sec_power">Power</string>
+    <string name="more_sec_other">Other</string>
+    <string name="more_sec_picture_sound">Picture &amp; sound</string>
+    <string name="more_sec_menus">Menus &amp; info</string>
+    <string name="remotes_hint">Tap the name to switch or add remotes</string>
+    <string name="more_apps_cell">More apps</string>
+
+    <string name="ac_mode">Mode</string>
+    <string name="ac_fan">Fan</string>
+    <string name="ac_swing">Swing</string>
+    <string name="ac_temp">Temp</string>
+    <string name="ac_state_cool">Cooling</string>
+    <string name="ac_state_heat">Heating</string>
+    <string name="ac_state_dry">Drying</string>
+    <string name="ac_state_fan">Fan only</string>
+    <string name="ac_state_auto">Auto</string>
+    <string name="ac_state_off">Off</string>
+    <string name="ac_mode_cool">Cool</string>
+    <string name="ac_mode_heat">Heat</string>
+    <string name="ac_mode_dry">Dry</string>
+    <string name="ac_mode_fan">Fan</string>
+    <string name="ac_mode_auto">Auto</string>
+    <string name="ac_fan_auto">Auto</string>
+    <string name="ac_fan_low">Low</string>
+    <string name="ac_fan_mid">Mid</string>
+    <string name="ac_fan_high">High</string>
+    <string name="ac_fan_quiet">Quiet</string>
+    <string name="ac_fan_turbo">Turbo</string>
+    <string name="ac_fan_level">%1$s</string>
+    <string name="ac_swing_v">Up-down</string>
+    <string name="ac_swing_h">Side to side</string>
+    <string name="ac_swing_one">Swing</string>
+    <!-- Swing positions (design QA D11) -->
+    <string name="ac_swing_pos_top">Top</string>
+    <string name="ac_swing_pos_upper">Upper</string>
+    <string name="ac_swing_pos_middle">Middle</string>
+    <string name="ac_swing_pos_lower">Lower</string>
+    <string name="ac_swing_pos_bottom">Bottom</string>
+    <string name="ac_swing_moving">Swing</string>
+    <string name="ac_swing_upper_middle">Upper middle</string>
+    <string name="ac_swing_lower_middle">Lower middle</string>
+    <string name="ac_off_hint">Changes apply when you turn it on.</string>
+    <string name="ac_readout_cd">%1$s degrees, %2$s</string>
+    <!-- Simple (button) AC keys, requested by the AC engineer (were hard-coded) -->
+    <string name="ac_key_power">Power</string>
+    <string name="ac_key_power_on">Power on</string>
+    <string name="ac_key_fan_speed">Fan speed</string>
+    <string name="ac_key_fan_up">Fan +</string>
+    <string name="ac_key_fan_down">Fan −</string>
+    <string name="ac_key_temp_up">Temp +</string>
+    <string name="ac_key_temp_down">Temp −</string>
+    <string name="ac_key_timer">Timer</string>
+    <string name="ac_key_sleep">Sleep</string>
+    <string name="ac_key_light">Light</string>
+    <string name="cd_temp_up">Temperature up</string>
+    <string name="cd_temp_down">Temperature down</string>
+    <string name="cd_power_off">Power off</string>
+    <string name="acs_last">Last sent</string>
+    <string name="acs_nothing">Nothing sent yet</string>
+    <string name="acs_explain">This air conditioner uses fixed buttons, so Infra can’t show its current setting.</string>
+    <string name="acs_off">Turn off</string>
+    <string name="acs_preset_cool_high">Cool, high</string>
+    <string name="acs_preset_cool_low">Cool, low</string>
+    <string name="acs_preset_heat_high">Heat, high</string>
+    <string name="acs_preset_heat_low">Heat, low</string>
+    <string name="acs_preset_dry">Dry</string>
+    <string name="acs_preset_fan">Fan only</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_vibrate">Vibrate on press</string>
+    <string name="settings_vibrate_sub">A small tap you can feel</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_auto">Auto</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_temp">Temperature</string>
+    <string name="settings_temp_c">°C</string>
+    <string name="settings_temp_f">°F</string>
+    <string name="settings_about">About</string>
+    <string name="settings_sources">Where the codes come from</string>
+    <string name="settings_licences">Open-source licences</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_footer">Infra is free. No ads, no account, no tracking.</string>
+
+    <string name="noir_title">This phone can’t send infrared</string>
+    <string name="noir_body">Infra works like a physical remote, so it needs a built-in IR blaster. Many Xiaomi, Redmi, POCO, Honor and Huawei phones have one.</string>
+    <string name="noir_browse">Browse remotes anyway</string>
+    <string name="snack_no_ir">This phone can’t send infrared</string>
+    <string name="snack_send_failed">Couldn’t send. Try again.</string>
+    <string name="snack_save_failed">Couldn’t save. Try again.</string>
+
+    <!-- Not in the copy deck: a saved remote whose stored copy can no longer be read. -->
+    <string name="readd_title">This remote needs to be added again</string>
+    <string name="readd_body">Infra couldn’t open its saved buttons. Add it again to keep using it.</string>
+    <string name="readd_action">Add it again</string>
+
+    <!-- Generic UI content descriptions -->
+    <string name="cd_close">Close</string>
+    <string name="cd_scrim_sheet">Close sheet</string>
+    <string name="cd_scrim_dialog">Close dialog</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_clear">Clear</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_hold">Hold</string>
+    <string name="cd_on">On</string>
+    <string name="cd_off">Off</string>
+    <string name="cd_more_keys">More keys</string>
+    <string name="cd_keypad">Number pad</string>
+
+    <!-- 8.2 key labels and content descriptions live in Kotlin (ui/remote/layout/KeyText.kt):
+         the pure layout engine sorts and sizes by them. -->
+</resources>

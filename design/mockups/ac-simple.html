@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><title>AC remote, simple fallback (fixed buttons)</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .remote { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--s-margin) var(--s-4); }
+  .readout-block { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 0 var(--s-4) 2px; }
+  .readout-block .t-micro { color: var(--c-ink-3); }
+  .readout-block .t-display { margin-top: var(--s-2); }
+  .readout-block .t-body { color: var(--c-ink-2); margin-top: var(--s-2); max-width: 300px; }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+  .presets .lkey { height: 64px; width: 100%; justify-content: flex-start; padding: 0 22px; font-size: var(--t-label-size); gap: 12px; }
+  .presets .lkey i[data-g] { width: 22px; height: 22px; }
+  .presets .lkey.offk { background: var(--c-signal); color: var(--c-on-signal); grid-column: 1 / 3; justify-content: center; height: var(--z-key-lg); }
+  .presets .lkey.pressed { background: var(--c-key-pressed); }
+</style></head>
+<body><div class="phone">
+  <div class="screen">
+    <div class="r-header"><div class="name-pill"><span class="led"></span><span class="name">Office AC</span><i data-g="chevron_down"></i></div></div>
+    <div class="remote">
+      <div class="readout-block">
+        <span class="t-micro">Last sent</span>
+        <span class="t-display">Cool, high</span>
+        <span class="t-body">This air conditioner uses fixed buttons, so Infra can’t show its current setting.</span>
+      </div>
+      <div class="presets">
+        <div class="lkey"><i data-g="cool"></i>Cool, high</div><div class="lkey"><i data-g="cool"></i>Cool, low</div>
+        <div class="lkey"><i data-g="heat"></i>Heat, high</div><div class="lkey"><i data-g="heat"></i>Heat, low</div>
+        <div class="lkey"><i data-g="dry"></i>Dry</div><div class="lkey"><i data-g="fan"></i>Fan only</div>
+        <div class="lkey offk"><i data-g="power"></i>Turn off</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

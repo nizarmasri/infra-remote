@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <!-- Infra launcher icon master. 108 grid; safe zone = circle r33 at (54,54). -->
+  <rect width="108" height="108" fill="#161618"/>
+  <path d="M45.32,48.7 A7.46,7.46 0 0 1 52.78,56.16 L52.78,71.09 A7.46,7.46 0 0 1 37.86,71.09 L37.86,56.16 A7.46,7.46 0 0 1 45.32,48.7 Z" fill="#F3F2EE"/>
+  <path d="M59.46,35.73 A6.28,6.28 0 1 0 72.03,35.73 A6.28,6.28 0 1 0 59.46,35.73 Z" fill="#FF4D1F"/>
+</svg>

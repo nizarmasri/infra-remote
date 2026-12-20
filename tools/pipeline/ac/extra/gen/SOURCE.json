@@ -1,0 +1,11 @@
+{
+ "title": "Own AC protocol generators (validated against captures)",
+ "homepage": "",
+ "license": "MIT",
+ "licenseClass": "permissive",
+ "notice": "",
+ "generatedWith": "Generated with reference to IRremoteESP8266 v2.9.0 (LGPL-2.1); no code copied (tools/pipeline/ac-gen/gen_protocols.py)",
+ "evidence": "generated",
+ "quality": 75,
+ "enabled": true
+}

@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Add device: pairing test (check more keys)</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .body { flex: 1; display: flex; flex-direction: column; padding: 0 var(--s-margin) var(--s-4); }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .grid { display: grid; grid-template-columns: repeat(4, auto); gap: var(--s-4) var(--s-5); justify-items: center; }
+  .grid .cell { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); }
+  .grid .t-micro { color: var(--c-ink-3); }
+  .ask .t-heading { margin-bottom: var(--s-1); }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-top: var(--s-5); }
+  .check { display: inline-flex; width: 18px; height: 18px; border-radius: 50%; }
+</style></head>
+<body><div class="phone">
+  <div class="screen">
+    <div class="app-bar"><div class="icon-btn"><i data-g="arrow_back"></i></div><span class="step t-caption">3 of 4</span></div>
+    <div class="page-head"><div class="t-title">Power works. Try a few more.</div><div class="t-body">Some remotes share a power button but differ elsewhere.</div></div>
+    <div class="body">
+      <div class="stage">
+        <div class="grid">
+          <div class="cell"><div class="key lg"><i data-g="vol_down"></i></div><span class="t-micro">Vol −</span></div>
+          <div class="cell"><div class="key lg"><i data-g="vol_up"></i></div><span class="t-micro">Vol +</span></div>
+          <div class="cell"><div class="key lg"><i data-g="mute"></i></div><span class="t-micro">Mute</span></div>
+          <div class="cell"><div class="key lg"><i data-g="channel_up"></i></div><span class="t-micro">Ch +</span></div>
+        </div>
+      </div>
+      <div class="ask">
+        <div class="t-heading">Did they all work?</div>
+        <div class="answers"><div class="btn secondary">Not all</div><div class="btn primary">All worked</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Serialised Gradle entry point. ALWAYS use ./gw instead of ./gradlew:
+#  - only one Gradle build runs at a time across all agents (waits for the lock),
+#  - offline by default so builds survive internet cuts.
+# Need to download a new dependency? Run once with GW_ONLINE=1 ./gw <tasks>.
+cd "$(dirname "$0")" || exit 1
+if [ "${GW_ONLINE:-0}" = "1" ]; then
+  exec /usr/bin/lockf -k .gw.lock ./gradlew "$@"
+else
+  exec /usr/bin/lockf -k .gw.lock ./gradlew --offline "$@"
+fi

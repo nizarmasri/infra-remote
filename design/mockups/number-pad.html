@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>TV: number pad sheet</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); padding: var(--s-2) var(--s-margin) var(--s-4); }
+  .pad .k { height: 64px; border-radius: var(--r-round); background: var(--c-key); display: flex; align-items: center; justify-content: center; color: var(--c-ink); }
+  .pad .k.pressed { background: var(--c-key-pressed); }
+  .pad .k.fn { font-size: var(--t-key-size); font-weight: 600; gap: 8px; }
+  .pad .k.fn i[data-g] { width: 20px; height: 20px; }
+</style></head>
+<body><div class="phone">
+  <img data-under="tv-rich-idle" alt="">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head"><span class="t-heading">Numbers</span><span class="icon-btn"><i data-g="close"></i></span></div>
+    <div class="pad">
+      <div class="k t-digit">1</div><div class="k t-digit">2</div><div class="k t-digit">3</div>
+      <div class="k t-digit">4</div><div class="k t-digit pressed">5</div><div class="k t-digit">6</div>
+      <div class="k t-digit">7</div><div class="k t-digit">8</div><div class="k t-digit">9</div>
+      <div class="k fn"><i data-g="channel_prev"></i>Last</div><div class="k t-digit">0</div><div class="k fn"><i data-g="enter"></i>Enter</div>
+    </div>
+  </div>
+</div>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

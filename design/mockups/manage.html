@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Manage remotes (with undo snackbar)</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .row .trail i[data-g] { color: var(--c-ink-3); }
+  .row.drag { background: var(--c-key); border-radius: 20px; margin: 0 8px; padding: 0 12px; transform: scale(1.02); }
+  .row.drag + .row::before, .row.drag::before { display: none; }
+  .hint { padding: var(--s-4) var(--s-margin) 0; color: var(--c-ink-3); }
+  .foot { position: absolute; left: var(--s-margin); right: var(--s-margin); bottom: calc(var(--z-gesture) + var(--s-4)); }
+  .snackbar { bottom: calc(var(--z-gesture) + var(--s-4) + var(--z-button) + var(--s-3)); }
+</style></head>
+<body><div class="phone">
+  <div class="screen">
+    <div class="app-bar"><div class="icon-btn"><i data-g="arrow_back"></i></div></div>
+    <div class="page-head"><div class="t-title">Remotes</div></div>
+    <div class="list">
+      <div class="row lg inset"><div class="lead"><i data-g="device_tv"></i></div><div class="txt"><span class="t1">Living room TV</span><span class="t2">Samsung · TV</span></div><span class="trail"><i data-g="drag_handle"></i></span></div>
+      <div class="row lg inset drag"><div class="lead" style="background:var(--c-key-pressed)"><i data-g="device_ac"></i></div><div class="txt"><span class="t1">Bedroom AC</span><span class="t2">Gree · Air conditioner</span></div><span class="trail"><i data-g="drag_handle" style="color:var(--c-ink)"></i></span></div>
+      <div class="row lg inset"><div class="lead"><i data-g="device_soundbar"></i></div><div class="txt"><span class="t1">Soundbar</span><span class="t2">Yamaha · Soundbar</span></div><span class="trail"><i data-g="drag_handle"></i></span></div>
+      <div class="row lg inset"><div class="lead"><i data-g="device_projector"></i></div><div class="txt"><span class="t1">Projector</span><span class="t2">Epson · Projector</span></div><span class="trail"><i data-g="drag_handle"></i></span></div>
+    </div>
+    <div class="hint t-caption">Tap a remote to rename it. Hold and drag to reorder.</div>
+  </div>
+  <div class="snackbar">Kitchen fan deleted<span class="act">Undo</span></div>
+  <div class="foot"><div class="btn secondary block"><i data-g="plus"></i>Add device</div></div>
+</div>
+<script>/* v=base: no drag, no snackbar (used beneath the edit sheet) */
+if (/v=base/.test(location.search)) { document.querySelector('.snackbar').remove(); var d=document.querySelector('.row.drag'); d.classList.remove('drag'); d.querySelector('.lead').style.background=''; d.querySelector('.trail i').style.color=''; }</script>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

@@ -1,0 +1,46 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+*.ap_
+local.properties
+.gw.lock
+.emu.lock
+.DS_Store
+__pycache__/
+*.pyc
+.idea/
+*.iml
+
+# Signing material: never commit
+keystore/
+keystore.properties
+*.jks
+*.keystore
+
+# Local working files (snapshots, logs, QA captures)
+.snapshots/
+qa/
+docs/STATUS.md
+docs/CONTRACTS.md
+docs/agents/
+docs/review/
+docs/qa/
+design/PROGRESS.md
+
+# Data pipeline: downloads, intermediates and derived dumps
+tools/pipeline/**/.cache/
+tools/pipeline/**/work/
+tools/pipeline/ac-gen/out/*
+!tools/pipeline/ac-gen/out/REPORT.md
+tools/pipeline/buttons-audit/
+tools/pipeline/ac-audit/
+tools/pipeline/appkeys-research/
+
+# IR code library packs are build products of the pipelines (see README, "Building the code library")
+app/src/main/assets/irdb/*.pack
+
+# Internal source survey (working notes; the published source list is in tools/pipeline/*/out/ATTRIBUTION.md)
+docs/research/sources.md

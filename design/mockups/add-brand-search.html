@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Add device: brand search (typing)</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .search-wrap { padding: 0 var(--s-margin) var(--s-2); }
+  .scroll { flex: 1; overflow: hidden; position: relative; }
+  .row.brand { min-height: 56px; }
+  .row.brand .t1 { font-weight: 400; color: var(--c-ink-2); }
+  .row.brand .t1 b { font-weight: 600; color: var(--c-ink); }
+  .row .tag { color: var(--c-ink-3); }
+  .field .val { color: var(--c-ink); }
+  .field .clear { margin-left: auto; color: var(--c-ink-2); }
+  .result-count { padding: var(--s-3) var(--s-margin) var(--s-1); color: var(--c-ink-3); }
+  /* mock keyboard (system IME, not part of the app) */
+  .kb { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: #1A1A1C; padding: 10px 4px 34px; display: flex; flex-direction: column; gap: 8px; z-index: 4; }
+  [data-theme="light"] .kb { background: #E3E2DD; }
+  .kb .sugg { height: 36px; display: flex; justify-content: space-around; align-items: center; color: var(--c-ink-2); font-size: 15px; }
+  .kb .r { display: flex; gap: 5px; justify-content: center; }
+  .kb .k { width: 35px; height: 44px; border-radius: 8px; background: #2E2E31; color: #E8E8E8; font: 400 20px/44px var(--font); text-align: center; }
+  [data-theme="light"] .kb .k { background: #FFFFFF; color: #222; }
+  .kb .k.w { width: 54px; font-size: 14px; } .kb .k.sp { width: 190px; }
+  .kb .k.go { background: #3A3A3E; }
+  .screen.kbopen { bottom: 300px; }
+</style></head>
+<body><div class="phone">
+  <div class="screen kbopen">
+    <div class="app-bar"><div class="icon-btn"><i data-g="arrow_back"></i></div><span class="step t-caption">2 of 4</span></div>
+    <div class="page-head"><div class="t-title">Which brand is your TV?</div></div>
+    <div class="search-wrap"><div class="field focus"><i data-g="search"></i><span class="val">sa</span><span class="caret"></span><span class="clear"><i data-g="close" class="sm"></i></span></div></div>
+    <div class="scroll">
+      <div class="list">
+        <div class="row brand"><div class="txt"><span class="t1"><b>Sa</b>msung</span></div><span class="tag t-caption">Popular</span></div>
+        <div class="row brand"><div class="txt"><span class="t1"><b>Sa</b>nyo</span></div></div>
+        <div class="row brand"><div class="txt"><span class="t1"><b>Sa</b>nsui</span></div></div>
+        <div class="row brand"><div class="txt"><span class="t1"><b>Sa</b>ba</span></div></div>
+        <div class="row brand"><div class="txt"><span class="t1"><b>Sa</b>lora</span></div></div>
+        <div class="row brand"><div class="txt"><span class="t1">Hi<b>sa</b>wa</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="kb">
+    <div class="sugg"><span>sa</span><span>same</span><span>Samsung</span></div>
+    <div class="r"><span class="k">q</span><span class="k">w</span><span class="k">e</span><span class="k">r</span><span class="k">t</span><span class="k">y</span><span class="k">u</span><span class="k">i</span><span class="k">o</span><span class="k">p</span></div>
+    <div class="r"><span class="k">a</span><span class="k">s</span><span class="k">d</span><span class="k">f</span><span class="k">g</span><span class="k">h</span><span class="k">j</span><span class="k">k</span><span class="k">l</span></div>
+    <div class="r"><span class="k w">⇧</span><span class="k">z</span><span class="k">x</span><span class="k">c</span><span class="k">v</span><span class="k">b</span><span class="k">n</span><span class="k">m</span><span class="k w">⌫</span></div>
+    <div class="r"><span class="k w">?123</span><span class="k">,</span><span class="k sp"></span><span class="k">.</span><span class="k w go">⏎</span></div>
+  </div>
+</div>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

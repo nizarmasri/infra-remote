@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window / splash background per theme (light here, dark in values-night). Matches the c-bg token. -->
+    <color name="infra_bg">#FFF4F3EF</color>
+    <color name="infra_icon_tile">#FF161618</color>
+</resources>

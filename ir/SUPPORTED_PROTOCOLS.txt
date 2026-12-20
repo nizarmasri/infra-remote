@@ -1,0 +1,134 @@
+48-NEC1
+48-NEC2
+Aiwa
+Aiwa2
+Akai
+Apple
+Blaupunkt
+Bose
+CanalSat
+Denon
+Denon-K
+Dgtec
+DirecTV_P0
+DirecTV_P1
+DirecTV_P2
+DirecTV_P3
+DirecTV_P4
+DirecTV_P5
+Dish_Network
+Dishplayer
+Emerson
+F12
+Fujitsu
+G.I.4DTV
+G.I.Cable
+GXB
+Grundig16
+Grundig16-30
+JVC
+JVC-48
+JVC-56
+Kaseikyo
+Kaseikyo56
+Kathrein
+Konka
+Logitech
+Lumagen
+MCE
+Mitsubishi
+Mitsubishi-K
+NEC1
+NEC1-Yamaha
+NEC1-f16
+NEC1-rnc
+NEC2
+NEC2-f16
+NECx1
+NECx1-f16
+NECx2
+NECx2-f16
+NRC16
+NRC17
+Nokia
+Nokia12
+Nokia32
+PaceMSS
+Panasonic
+Panasonic2
+Panasonic_Old
+Pioneer
+Pioneer-2Part
+Proton
+Proton-40
+RC5
+RC5-7F
+RC5x
+RC6
+RC6-6-20
+RC6-M-16
+RC6-M-24
+RC6-M-32
+RCA
+RCA(Old)
+RCA-38
+RCA-38(Old)
+RECS80
+Replay
+Roku
+Samsung20
+Samsung36
+ScAtl-6
+Sejin-1-38
+Sejin-1-56
+Sharp
+SharpDVD
+Sony12
+Sony15
+Sony20
+Sony8
+StreamZap
+Teac-K
+Thomson
+Thomson7
+Tivo
+Velleman
+XMP
+XMP-1
+XMP-2
+Xiaomi
+Zaptor-36
+Zaptor-56
+Zenith
+NEC
+nec
+nec1
+denon
+Denon{1}
+Denon{2}
+Sharp{1}
+Sharp{2}
+JVC{2}
+NEC1-y1
+NEC1-y2
+NEC1-y3
+Tivo unit=0
+Tivo unit=1
+Tivo unit=2
+Tivo unit=3
+Tivo unit=4
+Tivo unit=5
+Tivo unit=6
+Tivo unit=7
+Tivo unit=8
+Tivo unit=9
+DirecTV
+GI Cable
+RC6-6-32
+RC6-6-24
+RC6A
+RCMM32
+Pace
+Motorola
+ruwido r-step
+Pioneer-Mix

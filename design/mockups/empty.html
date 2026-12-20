@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Empty state (no remotes yet)</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .r-header { justify-content: space-between; padding-right: var(--s-1); }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; padding-left: 10px; font-size: var(--t-heading-size); font-weight: 600; letter-spacing: -0.01em; }
+  .body { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--s-margin) var(--s-4); }
+  .intro { padding: 0 2px; margin-bottom: var(--s-8); }
+  .intro .t-display { max-width: 330px; }
+  .intro .t-body-lg { color: var(--c-ink-2); margin-top: var(--s-3); max-width: 330px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+  .tile { height: 168px; border-radius: var(--r-tile); background: var(--c-key); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; color: var(--c-ink); }
+  .tile i[data-g] { width: 32px; height: 32px; }
+  .tile .t-heading { display: block; }
+  .tile .t-caption { color: var(--c-ink-2); display: block; margin-top: 2px; }
+  .other { margin-top: var(--s-2); height: var(--z-button); border-radius: var(--r-round); background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-line);
+    display: flex; align-items: center; justify-content: center; gap: 10px; font-size: var(--t-label-size); font-weight: 600; }
+  .other i[data-g] { width: 20px; height: 20px; color: var(--c-ink-2); }
+</style></head>
+<body><div class="phone">
+  <div class="screen">
+    <div class="r-header"><span class="wordmark"><span class="led"></span>Infra</span><span class="icon-btn"><i data-g="settings"></i></span></div>
+    <div class="body">
+      <div class="intro">
+        <div class="t-display">Add your first remote</div>
+        <div class="t-body-lg">Your phone’s IR blaster can control almost any TV or air conditioner. Pick one to start.</div>
+      </div>
+      <div class="tiles">
+        <div class="tile"><i data-g="device_tv"></i><div><span class="t-heading">TV</span><span class="t-caption">Samsung, LG, Sony…</span></div></div>
+        <div class="tile"><i data-g="device_ac"></i><div><span class="t-heading">Air conditioner</span><span class="t-caption">Gree, Daikin, Midea…</span></div></div>
+      </div>
+      <div class="other"><i data-g="plus"></i>Other device</div>
+    </div>
+  </div>
+</div>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>

@@ -1,0 +1,140 @@
+/* Infra design tokens. SINGLE SOURCE OF TRUTH for DESIGN.md token tables (tools/tokens_md.py).
+   1 CSS px in the 412x915 mockups = 1 dp. Type sizes in px = sp.
+   Naming: --c-* colour, --t-* type, --s-* spacing, --r-* radius, --z-* size, --m-* motion. */
+
+@font-face { font-family: "Host Grotesk"; src: url("../fonts/HostGrotesk-Variable.ttf"); font-weight: 300 800; }
+
+:root {
+  /* ---------- spacing (4dp grid) ---------- */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+  --s-margin: 20px;          /* screen side margin (16dp when width < 380dp) */
+
+  /* ---------- radius ---------- */
+  --r-round: 999px;          /* keys, chips, buttons, pills: always fully rounded */
+  --r-sheet: 28px;           /* bottom sheet top corners, dialogs */
+  --r-tile: 24px;            /* type tiles (add device) */
+  --r-field: 18px;           /* search + text field */
+  --r-group: 20px;           /* lifted (dragged) row container in Manage */
+  --r-swatch: 3px;           /* app brand swatch */
+
+  /* ---------- sizes (dp) ---------- */
+  --z-key: 60px;             /* round key (56 when width < 380dp) */
+  --z-key-lg: 72px;          /* AC power key + temperature rocker height, pairing confirm keys */
+  --z-key-sm: 48px;          /* labelled key height, colour keys, fan segments */
+  --z-rocker-w: 64px;        /* vertical rocker (60 compact) */
+  --z-rocker-h: 176px;       /* (160 compact) */
+  --vw: 412px; --vh: 915px;  /* mock viewport (theme.js sets from ?w=&h=) */
+  --z-dpad: clamp(200px, calc(var(--vw) - 172px), 256px); /* = clamp(200dp, width - 172dp, 256dp); 240 at 412 */
+  --z-dpad-ok: 92px;
+  --z-app: 52px;             /* app shortcut key height */
+  --z-header: 56px;
+  --z-row: 64px;             /* list row */
+  --z-row-lg: 72px;          /* list row with subtitle */
+  --z-field: 52px;
+  --z-button: 56px;          /* primary / secondary buttons */
+  --z-glyph: 24px;
+  --z-glyph-lg: 28px;        /* d-pad chevrons, AC power + rocker glyphs */
+  --z-led: 8px;              /* transmit LED dot */
+  --z-swatch: 10px;          /* app brand swatch */
+  --z-status: 36px;          /* mock status bar */
+  --z-gesture: 24px;         /* mock gesture-nav inset */
+
+  /* ---------- stroke / elevation ---------- */
+  --hairline: 1px;           /* dividers, outlines: 1dp */
+  --glyph-stroke: 1.75;      /* on 24dp grid */
+  /* Elevation is tonal only. No drop shadows anywhere. */
+
+  /* ---------- type (Host Grotesk) ---------- */
+  --font: "Host Grotesk", system-ui, sans-serif;
+  --t-readout-size: 168px;  --t-readout-line: 168px; --t-readout-weight: 300; --t-readout-track: -0.045em;
+  --t-display-size: 34px;   --t-display-line: 40px;  --t-display-weight: 500; --t-display-track: -0.02em;
+  --t-title-size: 26px;     --t-title-line: 32px;    --t-title-weight: 600;   --t-title-track: -0.015em;
+  --t-heading-size: 19px;   --t-heading-line: 24px;  --t-heading-weight: 600; --t-heading-track: -0.01em;
+  --t-body-lg-size: 17px;   --t-body-lg-line: 24px;  --t-body-lg-weight: 400; --t-body-lg-track: 0;
+  --t-body-size: 15px;      --t-body-line: 21px;     --t-body-weight: 400;    --t-body-track: 0;
+  --t-label-size: 15px;     --t-label-line: 20px;    --t-label-weight: 600;   --t-label-track: 0;
+  --t-key-size: 14px;       --t-key-line: 18px;      --t-key-weight: 600;     --t-key-track: 0.005em;
+  --t-caption-size: 13px;   --t-caption-line: 18px;  --t-caption-weight: 400; --t-caption-track: 0;
+  --t-micro-size: 11px;     --t-micro-line: 14px;    --t-micro-weight: 600;   --t-micro-track: 0.09em; /* UPPERCASE */
+  --t-digit-size: 30px;     --t-digit-line: 34px;    --t-digit-weight: 400;   --t-digit-track: 0;
+
+  /* ---------- motion (documented here, used by the app) ---------- */
+  --m-press-in: 40ms;        /* tone + scale down, linear-out */
+  --m-release: 160ms;        /* tone fade back; scale uses spring */
+  --m-led-hold: 90ms;
+  --m-led-decay: 260ms;
+  --m-fade: 150ms;
+  --m-sheet: 300ms;          /* spring approx */
+  --m-step: 280ms;           /* add-flow step transition */
+  --m-digit: 200ms;          /* AC digit roll */
+}
+
+/* compact width (< 380dp, e.g. 360dp phones) */
+html.compact { --s-margin: 16px; --z-key: 56px; --z-rocker-w: 60px; --z-rocker-h: 160px; --z-app: 48px; }
+
+/* ---------- colour: dark (primary) ---------- */
+[data-theme="dark"] {
+  --c-bg: #0B0B0C;           /* app body */
+  --c-surface: #161618;      /* sheets, dialogs, menus, snackbars */
+  --c-key: #222225;          /* key face, chips, fields */
+  --c-key-pressed: #34343A;  /* key face while pressed / held */
+  --c-line: #2A2A2E;         /* hairline dividers */
+  --c-ink: #F3F2EE;          /* primary text + glyphs */
+  --c-ink-2: #B8B8BD;        /* secondary text */
+  --c-ink-3: #8A8A90;        /* tertiary text: hints, counters, placeholders, micro labels (>= 4.5:1 on bg, surface, key) */
+  --c-ink-dim: #6B6B71;      /* disabled glyphs/labels; dimmed large readout only (>= 3:1 on bg) */
+  --c-led-off: #3A3A40;      /* transmit LED idle */
+  --c-signal: #FF4D1F;       /* THE accent: power, LED lit, primary button, destructive */
+  --c-signal-pressed: #E8431A; /* signal fills while pressed */
+  --c-signal-ink: #FF5C33;   /* signal used as text on bg/surface */
+  --c-on-signal: #1A0A04;    /* glyph/text on signal fills */
+  --c-selected: #F3F2EE;     /* selected chip / segment fill (inverted) */
+  --c-on-selected: #0B0B0C; /* text/glyph on selected fill */
+  --c-scrim: rgba(0, 0, 0, 0.62); /* behind sheets and dialogs */
+}
+
+/* ---------- colour: light ---------- */
+[data-theme="light"] {
+  --c-bg: #F4F3EF;
+  --c-surface: #FFFFFF;
+  --c-key: #E3E2DD;
+  --c-key-pressed: #D1D0CA;
+  --c-line: #DEDDD7;
+  --c-ink: #131313;
+  --c-ink-2: #47474C;
+  --c-ink-3: #636368;
+  --c-ink-dim: #8A8A8F;
+  --c-led-off: #B9B8B1;      /* design QA L7: #CBCAC4 read as a speck */
+  --c-signal: #F64619;            /* a touch deeper than dark so the fill keeps 3:1 on the light body */
+  --c-signal-pressed: #DE3F15;
+  --c-signal-ink: #C4310A;
+  --c-on-signal: #1A0A04;
+  --c-selected: #131313;
+  --c-on-selected: #F4F3EF;
+  --c-scrim: rgba(20, 20, 18, 0.42);
+}
+
+/* ---------- app brand swatches (dark value / light value) ---------- */
+[data-theme="dark"] {
+  --app-netflix: #E50914;  --app-youtube: #FF0033;  --app-prime: #1A98FF;  --app-disney: #3F7BFF;
+  --app-hulu: #1CE783;     --app-max: #5468FF;      --app-appletv: #F3F2EE; --app-spotify: #1ED760;
+  --app-paramount: #2F7BFF; --app-peacock: #F3F2EE; --app-rakuten: #FF2E2E; --app-twitch: #A970FF;
+  --app-crunchyroll: #F47521; --app-shahid: #19D3A3; --app-osn: #B6A0FF; --app-plex: #EBAF00;
+  --app-generic: #6B6B71;
+  --c-key-red: #F2555A;    /* colour-key bar */
+  --c-key-green: #3DBB78;  /* colour-key bar */
+  --c-key-yellow: #F2C230; /* colour-key bar */
+  --c-key-blue: #4A86FF;   /* colour-key bar */
+}
+[data-theme="light"] {
+  --app-netflix: #E50914;  --app-youtube: #FF0033;  --app-prime: #0F79D0;  --app-disney: #0050D0;
+  --app-hulu: #078A49;     --app-max: #002BE7;      --app-appletv: #131313; --app-spotify: #0B8A3C;
+  --app-paramount: #0057E5; --app-peacock: #131313; --app-rakuten: #BF0000; --app-twitch: #7B3FE4;
+  --app-crunchyroll: #C25000; --app-shahid: #068A69; --app-osn: #6B4FD8; --app-plex: #9A7100;
+  --app-generic: #8A8A8F;
+  --c-key-red: #E5383F;
+  --c-key-green: #1F9D5B;
+  --c-key-yellow: #E0A800;
+  --c-key-blue: #2F6FF0;
+}

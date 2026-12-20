@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><title>TV remote, sparse code set (no d-pad, no apps; number pad spills inline)</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .remote { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--s-margin) var(--s-4); }
+  .row3 { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; justify-items: center; }
+  .navrow { margin-top: var(--s-6); }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); margin-top: var(--s-6); }
+  .pad .k { height: 56px; border-radius: var(--r-round); background: var(--c-key); display: flex; align-items: center; justify-content: center; }
+  .pad .k.fn { font-size: var(--t-key-size); font-weight: 600; gap: 8px; }
+  .pad .k.fn i[data-g] { width: 20px; height: 20px; }
+  .rail { display: flex; justify-content: space-between; align-items: center; margin-top: var(--s-8); }
+  .rail .mid { display: flex; flex-direction: column; gap: var(--s-6); align-items: center; }
+</style></head>
+<body><div class="phone">
+  <div class="screen">
+    <div class="r-header"><div class="name-pill"><span class="led"></span><span class="name">Kitchen TV</span><i data-g="chevron_down"></i></div></div>
+    <div class="remote">
+      <div class="row3">
+        <div class="key power"><i data-g="power"></i></div>
+        <div class="lkey" style="justify-self:end;grid-column:2/4"><i data-g="input"></i>Input</div>
+      </div>
+      <div class="pad">
+        <div class="k t-digit">1</div><div class="k t-digit">2</div><div class="k t-digit">3</div>
+        <div class="k t-digit">4</div><div class="k t-digit">5</div><div class="k t-digit">6</div>
+        <div class="k t-digit">7</div><div class="k t-digit">8</div><div class="k t-digit">9</div>
+        <div class="k fn">−/−−</div><div class="k t-digit">0</div><div class="k fn"><i data-g="channel_prev"></i>Last</div>
+      </div>
+      <div class="row3 navrow">
+        <div class="key"><i data-g="exit"></i></div>
+        <div></div>
+        <div class="key"><i data-g="menu"></i></div>
+      </div>
+      <div class="rail">
+        <div class="rocker"><i data-g="plus"></i><span class="lbl t-micro">Vol</span><i data-g="minus"></i></div>
+        <div class="mid">
+          <div class="key"><i data-g="mute"></i></div>
+        </div>
+        <div class="rocker"><i data-g="chevron_up"></i><span class="lbl t-micro">Ch</span><i data-g="chevron_down"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="glyphs.js"></script><script src="frame.js"></script>
+</body></html>
