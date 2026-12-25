@@ -20,8 +20,8 @@ android {
         applicationId = "app.infra.remote"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // HARNESS: debug intent extras (fixtures, forced screens) + logging transmitter fallback when
         // the device has no IR emitter. On in debug and qa, off in release (R8 strips the code).
