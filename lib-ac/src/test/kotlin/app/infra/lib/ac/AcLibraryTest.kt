@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -298,9 +299,152 @@ class AcLibraryTest {
                 assertTrue("$ref ${st["mode"]}/${st["fan"]}/${st["swing"]}/${st["temp"]}", expected.contentEquals(cmd.first))
                 compared++
             }
+            // frames outside the states (pipeline stage `augment`): a separate swing, stateless keys
+            @Suppress("UNCHECKED_CAST")
+            val sep = cs["swingSep"] as List<Map<String, Any?>>?
+            @Suppress("UNCHECKED_CAST")
+            val keys = cs["keys"] as List<Map<String, Any?>>?
+            if (sep != null) {
+                def as AcRemote
+                assertEquals("$ref swing options", sep.map { it["swing"] }, def.swings)
+                for (x in sep) {
+                    val cmd = def.swingCommand(x["swing"] as String) as RawCommand?
+                    assertNotNull("$ref swing ${x["swing"]}", cmd)
+                    assertTrue("$ref swing ${x["swing"]}", intList(x["frame"]).contentEquals(cmd!!.first))
+                    compared++
+                }
+            } else if (def is AcRemote) {
+                assertTrue("$ref has no separate swing", def.swings.all { def.swingCommand(it) == null })
+            }
+            if (def is AcRemote) {
+                assertEquals("$ref keys", keys.orEmpty().map { it["key"] }, def.keys.map { it.key })
+                keys.orEmpty().zip(def.keys).forEach { (x, b) ->
+                    assertTrue("$ref key ${b.key}", intList(x["frame"]).contentEquals((b.command as RawCommand).first))
+                    compared++
+                }
+            }
         }
         assertTrue(compared > 50)
         println("fixture: $compared frames from sources $sources")
+    }
+
+    /**
+     * The LG 28-bit family keeps the louvre out of its state frame (pipeline stage `augment`): a code set has either a
+     * separate swing (one absolute frame per option) or a stateless swing key, never a swing axis in its states. The
+     * frames are checked as LG words, independently of the pipeline: the header and bit timings of the code set's own
+     * off frame, the 0x88 signature and the nibble checksum, and the words the protocol documents.
+     */
+    @Test
+    fun lgLouvreFramesAreSeparateAndWellFormed() {
+        @Suppress("UNCHECKED_CAST")
+        val summary = fixture["summary"] as Map<String, Any?>
+        @Suppress("UNCHECKED_CAST")
+        val separate = (summary["separateSwing"] as List<String>).toSet()
+        @Suppress("UNCHECKED_CAST")
+        val keyed = (summary["keyed"] as List<String>).toSet()
+        assertTrue("code sets with a separate swing: $separate", separate.size >= 3)
+        assertTrue("code sets with a swing key: $keyed", keyed.size >= 8)
+        assertTrue((separate intersect keyed).isEmpty())
+
+        /** The 28-bit word of an LG frame (header, 28 x mark + space, mark, gap), or null. */
+        fun word(p: IntArray): Int? {
+            if (p.size != 60 || p[59] < 5000) return null
+            var v = 0
+            for (k in 0 until 28) {
+                val s = p[3 + 2 * k]
+                if (p[2 + 2 * k] !in 250..900 || s !in 250..2600) return null
+                v = (v shl 1) or (if (s > 1050) 1 else 0)
+            }
+            return v
+        }
+        fun checksumOk(v: Int) = v ushr 20 == 0x88 && (listOf(16, 12, 8, 4).sumOf { (v ushr it) and 0xF } and 0xF) == (v and 0xF)
+        val absolute = mapOf(
+            "off" to 0x881315A, "on" to 0x8813149, "top" to 0x881309D, "high" to 0x881308C, "mid high" to 0x881307B,
+            "middle" to 0x881306A, "low" to 0x8813059, "bottom" to 0x8813048,
+        )
+        val seen = HashSet<String>()
+        var lgFirst: TableAcRemote? = null
+        for ((brand, info) in allEntries) {
+            val h = info.ref.substringAfter('/')
+            val def = lib.load(DeviceCategory.AC, info.ref) as? TableAcRemote ?: continue
+            if (brand.id == "lg" && lgFirst == null) lgFirst = def
+            if (!seen.add(h)) continue
+            assertEquals("${info.ref} separate swing", h in separate, def.separateSwing)
+            assertEquals("${info.ref} keys", h in keyed, def.keys.isNotEmpty())
+            if (h !in separate && h !in keyed) {
+                assertTrue(info.ref, def.swings.all { def.swingCommand(it) == null })
+                continue
+            }
+            val off = (def.commandFor(def.defaultState.copy(power = false)) as RawCommand)
+            assertEquals("${info.ref} off word", 0x88C0051, word(off.first))
+            fun check(cmd: RawCommand, what: String): Int {
+                checkPattern(cmd, "${info.ref} $what")
+                assertEquals("${info.ref} $what carrier", off.carrierHz, cmd.carrierHz)
+                // the code set's own header and trailing gap
+                assertEquals("${info.ref} $what header", off.first.take(2), cmd.first.take(2))
+                assertEquals("${info.ref} $what gap", off.first.last(), cmd.first.last())
+                val w = word(cmd.first)
+                assertNotNull("${info.ref} $what is an LG frame", w)
+                assertTrue("${info.ref} $what checksum of ${Integer.toHexString(w!!)}", checksumOk(w))
+                return w
+            }
+            if (h in separate) {
+                assertEquals(info.ref, absolute.keys.toList(), def.swings)
+                for ((token, expected) in absolute) {
+                    assertEquals("${info.ref} swing $token", expected, check(def.swingCommand(token)!!, "swing $token"))
+                }
+                assertNull(def.swingCommand("nope"))
+                // no state frame depends on the swing, and every swing is kept
+                for (m in def.modes) assertFalse("${info.ref} $m has a swing axis", def.axesOf(m)!!.second)
+                val d = def.defaultState
+                assertEquals("off", d.swing)
+                for (token in def.swings) {
+                    assertEquals(def.commandFor(d), def.commandFor(d.copy(swing = token)))
+                    assertEquals(d.copy(swing = token), def.nearestValid(d.copy(swing = token)))
+                }
+                assertEquals(def.commandFor(d), def.powerCommand(true, d.copy(swing = "top")))
+            } else {
+                assertTrue("${info.ref} has no swing options", def.swings.isEmpty())
+                assertEquals(info.ref, listOf(Keys.SWING), def.keys.map { it.key })
+                val w = check(def.keys.single().command as RawCommand, "swing key")
+                assertTrue("${info.ref} swing key word ${Integer.toHexString(w)}", w == 0x8810001 || w == 0x8813004)
+                assertEquals("Swing", def.keys.single().label)
+            }
+        }
+        assertEquals(separate + keyed, seen.filter { it in separate || it in keyed }.toSet())
+        // the code set a new LG remote is paired with first has a swing selector
+        assertTrue("LG AC 1: $lgFirst", lgFirst!!.separateSwing)
+    }
+
+    /**
+     * A remote saved by release 1.0.0 holds a snapshot of the pack of that release (resources/snapshots). It still
+     * restores, without a swing, as it was; the library has the same ref, and its snapshot now carries the swing: the
+     * same states frame for frame, so the app can renew the saved remote in place.
+     */
+    @Test
+    fun aSnapshotFromTheFirstReleaseRestoresAndItsRefNowHasTheSwing() {
+        for ((name, separate) in listOf("lg-7h5kttvy-1.0.0.snap" to true, "lg-uvyelqll-1.0.0.snap" to false)) {
+            val old = File("src/test/resources/snapshots/$name").readBytes()
+            val ref = AcLibrary.snapshotRef(old)!!
+            val before = lib.restore(DeviceCategory.AC, old) as TableAcRemote
+            assertTrue("$ref as saved: no swing", before.swings.isEmpty() && before.keys.isEmpty() && !before.separateSwing)
+            val fresh = lib.snapshot(DeviceCategory.AC, ref)
+            assertFalse("$ref: the library's snapshot changed", fresh.contentEquals(old))
+            val after = lib.restore(DeviceCategory.AC, fresh) as TableAcRemote
+            if (separate) {
+                assertTrue(ref, after.separateSwing && after.swings.size == 8 && after.keys.isEmpty())
+            } else {
+                assertTrue(ref, !after.separateSwing && after.swings.isEmpty() && after.keys.map { it.key } == listOf(Keys.SWING))
+            }
+            // the states are the very same ones
+            assertEquals(before.modes, after.modes)
+            assertEquals(before.fans, after.fans)
+            assertEquals(before.stateCount, after.stateCount)
+            assertEquals(before.commandFor(before.defaultState.copy(power = false)), after.commandFor(after.defaultState.copy(power = false)))
+            val states = before.allStates()
+            assertEquals(states.map { it.copy(swing = "") }, after.allStates().map { it.copy(swing = "") })
+            for (s in states) assertEquals("$ref $s", before.commandFor(s), after.commandFor(s.copy(swing = after.defaultState.swing)))
+        }
     }
 
     /**
@@ -425,6 +569,8 @@ class AcLibraryTest {
                     def.powerOnCommand()?.let { frames += it.first.toList() }
                     frames += (def.commandFor(def.defaultState.copy(power = false)) as RawCommand).first.toList()
                     for (s in def.allStates()) frames += (def.commandFor(s) as RawCommand).first.toList()
+                    for (w in def.swings) def.swingCommand(w)?.let { frames += it.first.toList() }
+                    def.keys.forEach { frames += (it.command as RawCommand).first.toList() }
                 }
                 is ButtonRemote -> def.buttons.forEach { frames += (it.command as RawCommand).first.toList() }
                 else -> fail()
@@ -493,6 +639,8 @@ class AcLibraryTest {
                     assertEquals(a.defaultState, b.defaultState)
                     for (s in a.allStates()) assertEquals(a.commandFor(s), b.commandFor(s))
                     assertEquals(a.commandFor(a.defaultState.copy(power = false)), b.commandFor(b.defaultState.copy(power = false)))
+                    assertEquals(a.swings.map { a.swingCommand(it) }, b.swings.map { b.swingCommand(it) })
+                    assertEquals(a.keys.map { Triple(it.key, it.label, it.command) }, b.keys.map { Triple(it.key, it.label, it.command) })
                 }
                 is ButtonRemote -> {
                     b as ButtonRemote

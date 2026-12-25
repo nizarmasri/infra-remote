@@ -3,6 +3,7 @@ package app.infra.lib.ac
 import app.infra.core.AcMode
 import app.infra.core.AcState
 import app.infra.core.RawCommand
+import app.infra.core.RemoteButton
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -59,6 +60,48 @@ class TableAcRemoteTest {
     }
 
     private fun id(s: AcState): Int = ((remote.commandFor(s) as RawCommand).first[0]) - 1000
+
+    /** A swing sent as its own frame and a stateless key: outside the grid, so the states do not know about them. */
+    @Test
+    fun separateSwingAndKeys() {
+        val alphabet = intArrayOf(1000, 1001, 1002, 1003, 1004, 1005, 500)
+        val frames = Array(6) { byteArrayOf(it.toByte(), 6) } // 0 off, 1-2 states, 3-4 swing, 5 key
+        fun build(swingFrames: IntArray?, keys: List<RemoteButton>) = TableAcRemote(
+            carrierHz = 38_000, alphabet = alphabet, frames = frames, fahrenheit = false, step2 = 2, temps2 = intArrayOf(48, 50),
+            modes = listOf(AcMode.COOL), fans = emptyList(), swings = if (swingFrames == null) emptyList() else listOf("off", "on"),
+            offFrame = 0, axes = intArrayOf(4), grids = arrayOf(intArrayOf(2, 3)), swingFrames = swingFrames, keys = keys,
+        )
+        fun first(c: Any?) = (c as RawCommand).first[0]
+        val plain = build(null, emptyList())
+        assertEquals(false, plain.separateSwing)
+        assertNull(plain.swingCommand("on"))
+        assertEquals(emptyList<RemoteButton>(), plain.keys)
+
+        val r = build(intArrayOf(3, 4), emptyList())
+        assertEquals(true, r.separateSwing)
+        assertEquals(listOf("off", "on"), r.swings)
+        assertEquals(1003, first(r.swingCommand("off")))
+        assertEquals(1004, first(r.swingCommand("on")))
+        assertNull(r.swingCommand(""))
+        assertNull(r.swingCommand("top"))
+        // the state frame ignores the swing, and the swing is kept as chosen
+        val s = AcState(true, AcMode.COOL, 25f, "", "on")
+        assertEquals("off", r.defaultState.swing)
+        assertEquals(1002, first(r.commandFor(s)))
+        assertEquals(r.commandFor(s), r.commandFor(s.copy(swing = "off")))
+        assertEquals(s, r.nearestValid(s))
+        assertEquals(s.copy(swing = "off"), r.nearestValid(s.copy(swing = "sideways")))
+        assertEquals(2, r.stateCount)
+        // switching on is the state frame; the swing frame is the caller's to add
+        assertEquals(r.commandFor(s), r.powerCommand(true, s))
+        assertEquals("TableAcRemote(cool; fans=[]; swings=[off, on] (separate); 24.0-25.0C; states=2)", r.toString())
+
+        val key = RemoteButton("SWING", "Swing", RawCommand(38_000, intArrayOf(1005, 500)))
+        val k = build(null, listOf(key))
+        assertEquals(listOf(key), k.keys)
+        assertEquals(emptyList<String>(), k.swings)
+        assertEquals("TableAcRemote(cool; fans=[]; swings=[]; 24.0-25.0C; states=2; keys=[SWING])", k.toString())
+    }
 
     @Test
     fun basics() {

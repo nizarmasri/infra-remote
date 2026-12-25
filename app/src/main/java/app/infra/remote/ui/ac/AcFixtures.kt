@@ -35,7 +35,14 @@ class FakeAc(
     private val powerToggle: IrCommand? = null,
     /** Data-bug reproduction: these "on" cells send the off frame. */
     private val offAlias: (AcMode, Float, String, String) -> Boolean = { _, _, _, _ -> false },
+    /** LG-style: the swing is a frame of its own ([swingCommand]) and no state frame depends on it. */
+    private val separateSwing: Boolean = false,
+    /** Stateless keys (LG-style swing key that only toggles the louvre on the unit). */
+    override val keys: List<RemoteButton> = emptyList(),
 ) : AcRemote {
+
+    override fun swingCommand(swing: String): IrCommand? =
+        if (separateSwing && swing in swings) frame(700_000 + swings.indexOf(swing)) else null
 
     override fun powerCommand(on: Boolean, state: AcState): IrCommand? = powerToggle ?: commandFor(state.copy(power = on))
 
@@ -55,7 +62,7 @@ class FakeAc(
         val fanFree = m in noFan || fans.isEmpty()
         if (!fanFree && state.fan !in fans) return null
         if (fans.isEmpty() && state.fan != "" && state.fan !in fans) return null
-        val swingFree = m in noSwing || swings.isEmpty()
+        val swingFree = m in noSwing || swings.isEmpty() || separateSwing
         if (!swingFree && state.swing !in swings) return null
         if (swings.isEmpty() && state.swing != "") return null
         val t = if (tempFree) 0f else state.temperature
@@ -183,6 +190,20 @@ object AcFixtures {
     /** Toggle-style power key (a separate frame that is identical in both directions). */
     val toggle: AcRemote by lazy { FakeAc(swings = listOf("off", "on"), powerToggle = FakeAc.frame(424242)) }
 
+    /** LG AC 1-like: five speeds, and the swing sent as a frame of its own (Off, Swing, six vane heights). */
+    val lgSwing: AcRemote by lazy {
+        FakeAc(
+            minTemperature = 18f, fans = listOf("auto", "1", "2", "3", "4", "5"),
+            swings = listOf("off", "on", "top", "high", "mid high", "middle", "low", "bottom"), separateSwing = true,
+            noTemp = setOf(AcMode.FAN),
+        )
+    }
+
+    /** LG AC 2-like: no swing in the state, a stateless swing key instead. */
+    val lgKey: AcRemote by lazy {
+        FakeAc(minTemperature = 18f, noTemp = setOf(AcMode.FAN), keys = listOf(RemoteButton(Keys.SWING, "Swing", FakeAc.frame(710_000))))
+    }
+
     /** No fan, no swing, two modes: the layout closes up. */
     val bare: AcRemote by lazy {
         FakeAc(modes = listOf(AcMode.COOL, AcMode.HEAT), fans = emptyList(), swings = emptyList())
@@ -237,7 +258,7 @@ object AcFixtures {
     val byName: Map<String, RemoteDefinition> by lazy {
         mapOf(
             "gree" to gree, "daikin" to daikin, "long" to long, "huge" to huge, "fahrenheit" to fahrenheit,
-            "half" to half, "bare" to bare, "holes" to holes, "toggle" to toggle,
+            "half" to half, "bare" to bare, "holes" to holes, "toggle" to toggle, "lgswing" to lgSwing, "lgkey" to lgKey,
             "simple" to simple, "simplerich" to simpleRich, "simplelong" to simpleLong,
         )
     }

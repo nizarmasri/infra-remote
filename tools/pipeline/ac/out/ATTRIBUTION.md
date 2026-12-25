@@ -43,6 +43,11 @@ Every source below contributes data to `app/src/main/assets/irdb/ac.pack`. The a
 - code sets with content from this source: 362 (as duplicates: 456)
 - **notice**: IR code data and decoder from IRext (https://irext.net, https://github.com/irext), MIT License, Copyright (c) 2017-2019 IRext.
 
+## LG louvre commands (pipeline stage `augment`)
+
+- the swing frames added to LG 28-bit code sets are written by `tools/pipeline/ac/acpipe/augment.py` in each code set's own timings
+- **credit** (courtesy, not legally required for generated data): Generated with reference to IRremoteESP8266 v2.9.0 (LGPL-2.1); no code copied (tools/pipeline/ac/acpipe/augment.py)
+
 ## Licence classes
 
 - **permissive**: explicit licence that allows bundling (MIT, CC0); show the notice.

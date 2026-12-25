@@ -19,7 +19,7 @@ import app.infra.remote.ui.nav.Screen
  * default fixture remotes in the switcher; the AC replaces "Bedroom AC" (id `fx_ac`) and is last used.
  *
  *   --es ac       gree (default, the mockup) | daikin | long | huge | fahrenheit | half | bare | holes |
- *                 simple | simplerich | simplelong
+ *                 lgswing | lgkey | simple | simplerich | simplelong
  *   --es acref    <ref>              a real code set from assets/irdb/ac.pack (e.g. gree/abcd1234)
  *   --es acbrand  <brand id> [--ei acidx N]   the N-th real code set of a brand (default 0)
  *   --ez acon     true|false         power (default true; simple ACs ignore it)

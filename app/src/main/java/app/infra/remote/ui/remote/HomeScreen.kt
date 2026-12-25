@@ -101,6 +101,11 @@ fun HomeScreen(session: HomeSession) {
     val store = services.store
     val nav = LocalNavigator.current
     val remotes = store.remotes
+    // After the first frame: renew saved air conditioners from the library once per install (off the main thread).
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        services.renewSnapshots()
+    }
     when {
         remotes.isEmpty() && !services.transmitter.hasEmitter -> NoIrScreen(
             onSettings = { nav.push(Screen.Settings) },
@@ -182,7 +187,8 @@ private fun RemoteScreen(currentId: String, session: HomeSession) {
                 label = "remoteSwitch",
             ) { id ->
                 val remote = store.get(id)
-                val definition = remember(id, remote?.codesetRef) { remote?.let { store.definition(id) } }
+                // snapshotEpoch: a snapshot renewed from the library (same ref) gives a new definition.
+                val definition = remember(id, remote?.codesetRef, store.snapshotEpoch) { remote?.let { store.definition(id) } }
                 if (definition != null) {
                     // After this remote's first frame is drawn: warm the encoder off the main thread.
                     LaunchedEffect(definition) {

@@ -118,6 +118,15 @@ class AcThrottle(
  *   is identical every time by design) and dropping any pending frame;
  * - every other change sends the state frame ([AcModel.command]), coalesced, and only while on.
  *
+ * Remotes that send the swing as a frame of its own ([AcModel.separateSwing], LG) need more than the state frame:
+ * - a change sends what the unit is missing ([unit]: the last snapshot transmitted): the swing frame when only the
+ *   swing differs, the state frame when only the state does, both as one command ([AcModel.join]) when a swing and
+ *   another change were coalesced, and nothing (the pending frame is dropped) when the screen is back at what the
+ *   unit has;
+ * - switching on sends the state frame and then the swing frame, unless the swing is the resting one and was not
+ *   changed since the unit last got one (a unit may forget its swing while off; a swing chosen while off was only
+ *   a preview).
+ *
  * It also keeps [AcSentLog], what the unit is known to have received, for a failed send ([failed], QA p15)
  * and for the app being covered ([hidden], QA m1). The throttle only ever transmits the newest frame it was
  * handed, so that frame's snapshot is the one a transmit carries.
@@ -128,13 +137,29 @@ class AcSends(private val model: AcModel, private val throttle: AcThrottle) {
     /** Snapshot of the newest frame handed to the throttle. */
     private var handed: AcSnapshot? = null
 
+    /**
+     * What the unit has as far as this session knows: the snapshot of the last frame transmitted, else the one shown
+     * before the first change here (the saved state, last sent in an earlier session).
+     */
+    private var unit: AcSnapshot? = null
+
     init {
-        throttle.onTransmit = { cmd, now -> handed?.let { log.transmitted(it, now, now + throttle.settleMs(cmd)) } }
+        throttle.onTransmit = { cmd, now ->
+            handed?.let {
+                unit = it
+                log.transmitted(it, now, now + throttle.settleMs(cmd))
+            }
+        }
     }
 
     /** [before]: the snapshot shown before the press (the fallback while nothing was ever sent). */
     fun power(after: AcSnapshot, before: AcSnapshot? = null) {
-        val cmd = model.powerCommand(after) ?: return
+        if (unit == null) unit = before
+        var cmd = model.powerCommand(after) ?: return
+        if (after.power) {
+            val swing = after.state.swing
+            if (swing != model.restingSwing || swing != unit?.state?.swing) model.swingCommand(after)?.let { cmd = AcModel.join(cmd, it) }
+        }
         before?.let { log.beforeSending(it) }
         handed = after
         throttle.immediate(cmd)
@@ -142,12 +167,32 @@ class AcSends(private val model: AcModel, private val throttle: AcThrottle) {
 
     /** Returns false when the unit is off (nothing is sent; the change is a preview). */
     fun change(after: AcSnapshot, before: AcSnapshot? = null): Boolean {
+        if (unit == null) unit = before
         if (!after.power) return false
-        val cmd = model.command(after) ?: return true
+        val state = model.command(after) ?: return true
+        val cmd = if (model.separateSwing) missing(after, state) else state
+        if (cmd == null) {
+            // Back at what the unit has (a swing or step taken back inside the window): nothing is owed.
+            throttle.cancel()
+            handed = unit
+            return true
+        }
         before?.let { log.beforeSending(it) }
         handed = after
         throttle.change(cmd)
         return true
+    }
+
+    /** What takes the unit from [unit] to [after] on a separate-swing remote ([state] = its state frame); null = nothing. */
+    private fun missing(after: AcSnapshot, state: IrCommand): IrCommand? {
+        val base = unit ?: return state
+        val stateDiffers = !base.power || state != model.command(base)
+        val swing = if (after.state.swing != base.state.swing) model.swingCommand(after) else null
+        return when {
+            swing == null -> state.takeIf { stateDiffers }
+            stateDiffers -> AcModel.join(state, swing)
+            else -> swing
+        }
     }
 
     /**
@@ -159,6 +204,7 @@ class AcSends(private val model: AcModel, private val throttle: AcThrottle) {
         throttle.reset()
         val target = log.failed(throttle.now())
         handed = target
+        unit = target
         return target
     }
 

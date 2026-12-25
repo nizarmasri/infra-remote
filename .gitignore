@@ -8,6 +8,7 @@ build/
 local.properties
 .gw.lock
 .emu.lock
+.emu-start.lock
 .DS_Store
 __pycache__/
 *.pyc

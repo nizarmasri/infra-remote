@@ -5,6 +5,7 @@ import app.infra.core.AcRemote
 import app.infra.core.AcState
 import app.infra.core.IrCommand
 import app.infra.core.RawCommand
+import app.infra.core.RemoteButton
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -22,6 +23,13 @@ import kotlin.math.roundToInt
  * Missing cells (a combination that was never captured) make [commandFor] return null;
  * [nearestValid] then snaps to the closest existing cell: same mode if possible, same swing if
  * possible, nearest temperature, then nearest fan by position.
+ *
+ * Two kinds of frames live outside the grid, for protocols that do not put everything in the state
+ * frame (LG's 28-bit one):
+ *  - a separate swing ([swingFrames]): [swings] lists the options, no mode has a swing axis (so every
+ *    swing is accepted and kept by [commandFor] and [nearestValid], and changes no state frame), and
+ *    [swingCommand] gives the frame that sets one;
+ *  - stateless [keys], sent as they are.
  */
 internal class TableAcRemote(
     private val carrierHz: Int,
@@ -38,7 +46,14 @@ internal class TableAcRemote(
     private val grids: Array<IntArray>,
     /** Frame of a separate power-on / power-key button, or -1 (see [powerCommand]). */
     private val powerOnFrame: Int = -1,
+    /** Per entry of [swings], the frame that sets it; null when the swing is part of the state. */
+    private val swingFrames: IntArray? = null,
+    override val keys: List<RemoteButton> = emptyList(),
 ) : AcRemote {
+
+    init {
+        require(swingFrames == null || swingFrames.size == swings.size) { "one swing frame per swing option" }
+    }
 
     override val temperatureStep: Float get() = step2 / 2f
 
@@ -81,6 +96,15 @@ internal class TableAcRemote(
         if (abs(t * 2f - t2) > 0.01f) return -1
         val i = temps2.binarySearch(t2)
         return if (i >= 0) i else -1
+    }
+
+    /** True when the swing is sent as a frame of its own ([swingCommand]). */
+    val separateSwing: Boolean get() = swingFrames != null
+
+    override fun swingCommand(swing: String): RawCommand? {
+        val frames = swingFrames ?: return null
+        val i = swings.indexOf(swing)
+        return if (i < 0) null else frameCommand(frames[i])
     }
 
     /** The remote's separate power-on frame, if it has one (diagnostics and tests). */
@@ -209,6 +233,7 @@ internal class TableAcRemote(
     }
 
     override fun toString(): String =
-        "TableAcRemote(${modes.joinToString { it.id }}; fans=$fans; swings=$swings; " +
-            "${minTemperature}-${maxTemperature}${if (fahrenheit) "F" else "C"}; states=$stateCount)"
+        "TableAcRemote(${modes.joinToString { it.id }}; fans=$fans; swings=$swings${if (separateSwing) " (separate)" else ""}; " +
+            "${minTemperature}-${maxTemperature}${if (fahrenheit) "F" else "C"}; states=$stateCount" +
+            "${if (keys.isEmpty()) "" else "; keys=${keys.map { it.key.ifEmpty { it.label } }}"})"
 }

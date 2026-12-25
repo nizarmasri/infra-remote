@@ -3,7 +3,7 @@
 
 Usage (from anywhere; always run with -I because downloaded data is untrusted):
     python3 -I tools/pipeline/ac/build.py fetch [--forever] [source ...]
-    python3 -I tools/pipeline/ac/build.py parse | normalize | clean | merge | pack | report
+    python3 -I tools/pipeline/ac/build.py parse | normalize | clean | merge | audit | augment | pack | report
     python3 -I tools/pipeline/ac/build.py all          # fetch (non-blocking) + every stage
     python3 -I tools/pipeline/ac/build.py build        # every stage except fetch
     python3 -I tools/pipeline/ac/build.py check-extra  # validate hand-off files in extra/

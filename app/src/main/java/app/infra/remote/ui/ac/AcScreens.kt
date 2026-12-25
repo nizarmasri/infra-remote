@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.infra.core.AcRemote
 import app.infra.core.ButtonRemote
+import app.infra.core.Keys
 import app.infra.core.RemoteButton
 import app.infra.remote.LocalServices
 import app.infra.remote.R
@@ -51,12 +52,14 @@ import app.infra.remote.data.SavedRemote
 import app.infra.remote.ui.kit.Glyph
 import app.infra.remote.ui.kit.HorizontalRocker
 import app.infra.remote.ui.kit.KeyAction
+import app.infra.remote.ui.kit.LabelledKey
 import app.infra.remote.ui.kit.LocalHaptics
 import app.infra.remote.ui.kit.LocalKeyActions
 import app.infra.remote.ui.kit.PowerKey
 import app.infra.remote.ui.kit.animatePressColor
 import app.infra.remote.ui.kit.animatePressScale
 import app.infra.remote.ui.kit.keyPress
+import app.infra.remote.ui.kit.rememberKeyAction
 import app.infra.remote.ui.kit.rememberPressState
 import app.infra.remote.ui.theme.Infra
 import app.infra.remote.ui.theme.InfraType
@@ -112,7 +115,7 @@ fun AcRemoteBody(remote: SavedRemote, definition: AcRemote, modifier: Modifier =
         controls = { fit, _ -> AcStatefulControls(session, view, fit) },
         bottom = { AcStatefulBottom(session, view) },
         scrollControlsOnly = true,
-        controlsHeight = { fit -> acControlsHeight(view, fit, microLine) },
+        controlsHeight = { fit -> acControlsHeight(view, fit, microLine, session.model.swingKeys.isNotEmpty()) },
         roomyReadout = AcReadoutRoomy,
     )
 }
@@ -139,7 +142,7 @@ private fun segmentsHeight(n: Int, height: Dp, rowGap: Dp): Dp = when {
  * Height of [AcStatefulControls] at [fit] ([microLine] = one group label line), computed from the same [AcSpacing] so
  * [AcPage] can pick the loosest fit that leaves the readout its roomy size without composing every variant.
  */
-private fun acControlsHeight(view: AcView, fit: AcFit, microLine: Dp): Dp {
+private fun acControlsHeight(view: AcView, fit: AcFit, microLine: Dp, swingKeys: Boolean = false): Dp {
     val sp = AcSpacing(fit)
     var total = 0.dp
     var first = true
@@ -155,8 +158,15 @@ private fun acControlsHeight(view: AcView, fit: AcFit, microLine: Dp): Dp {
         SwingKind.TOGGLE_VH, SwingKind.TOGGLE_ONE -> { inset = 4.dp; group(48.dp, inset) }
         SwingKind.SEGMENTS -> group(segmentsHeight(view.swings.size, 48.dp, sp.rowGap))
     }
+    // Stateless swing keys: their own group, or a second row under the selector.
+    if (swingKeys) {
+        if (view.swingKind == SwingKind.NONE) group(SwingKeyHeight) else total += sp.rowGap - inset + SwingKeyHeight
+        inset = 0.dp
+    }
     return total + sp.rail - inset
 }
+
+private val SwingKeyHeight = 48.dp
 
 @Composable
 private fun AcStatefulControls(session: AcSession, view: AcView, fit: AcFit) {
@@ -238,7 +248,40 @@ private fun AcStatefulControls(session: AcSession, view: AcView, fit: AcFit) {
                 }
             }
         }
+        // Stateless swing keys (a remote whose swing key only toggles the louvre on the unit, e.g. LG): plain keys,
+        // sent on every press whatever the screen shows. Their own SWING group, or a row under the selector.
+        val swingKeys = session.model.swingKeys
+        if (swingKeys.isNotEmpty()) {
+            if (view.swingKind == SwingKind.NONE) {
+                Spacer(Modifier.height(lead()))
+                AcGroup(stringResource(R.string.ac_swing), labelGap = labelGap) { AcSwingKeys(swingKeys) }
+            } else {
+                Spacer(Modifier.height(rowGap - chipInset))
+                AcSwingKeys(swingKeys)
+            }
+            chipInset = 0.dp
+        }
         Spacer(Modifier.height(sp.rail - chipInset))
+    }
+}
+
+/**
+ * The remote's stateless swing keys as labelled keys (DESIGN.md 4.3, 48 tall, swing glyph): one key reads "Swing",
+ * several keep their own labels. Like every IR key they send on DOWN (on release while the selectors scroll).
+ */
+@Composable
+private fun AcSwingKeys(keys: List<RemoteButton>) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        keys.forEachIndexed { i, b ->
+            val own = b.label.takeIf { keys.size > 1 && it.isNotBlank() && !it.equals(Keys.label(Keys.SWING), ignoreCase = true) }
+            LabelledKey(
+                label = own?.let(AcLabels::capitalise) ?: stringResource(R.string.ac_swing_one),
+                action = rememberKeyAction(b),
+                modifier = Modifier.testTag(if (i == 0) "ac_swing_key" else "ac_swing_key_$i"),
+                glyph = R.drawable.ic_swing_vertical,
+                height = SwingKeyHeight,
+            )
+        }
     }
 }
 

@@ -156,10 +156,10 @@ Examples: codes/climate/1690.json (462 ms)
 | part | bytes |
 |---|---|
 | header + index + strings | 117330 |
-| code-set blobs (raw deflate) | 588622 |
-| uncompressed payloads | 4090248 |
-| frames stored (after per-set dedupe) | 185083 |
-| mean blob, stateful | 767 B |
+| code-set blobs (raw deflate) | 589008 |
+| uncompressed payloads | 4090717 |
+| frames stored (after per-set dedupe) | 185117 |
+| mean blob, stateful | 768 B |
 | mean blob, simple | 209 B |
 
 Largest blobs: codes/climate/1033.json 11850 B (4747 states), codes/climate/2041.json 7726 B (318 states), codes/climate/1129.json 6783 B (2003 states), codes/climate/1141.json 6221 B (2090 states), codes/climate/1189.json 6132 B (1993 states), codes/climate/1137.json 6001 B (1065 states), codes/climate/1142.json 5484 B (2058 states), codes/climate/3241.json 5426 B (164 states)
@@ -267,6 +267,32 @@ Trust classes after the fixes (order of candidates within a brand: confirmed, th
 Gate (fails the build): off frame equal to a state, off frame that decodes as an ON state, two modes sharing a frame, decoded temperature not as labelled, a state that switches off or toggles, layout outliers (malformed frames), toggle remotes without a power-on frame. Violations not waived: 0. The temperature check is the decoder-certain mismatch (a gated protocol decoder reads another temperature than the label), not the audit's sequence shape: its shapes (linear with deviations, non-injective) flag hundreds of tables with clamped edges or ignored temperatures that send exactly what the unit expects.
 
 Remaining audit findings by class (fresh audit of this build): wrong-state: temp|heuristic-strong 97, fan|heuristic-strong 30, swing|heuristic-strong 3; dead-frames: malformed|likely 45; power: off-is-on-state|likely 1; dead-steps: temp-ignored|certain 198, temp-ignored|likely 173, fan-ignored|likely 148, option-substituted|likely 141, temp-clamped|likely 25, same-option|likely 1; heuristic: sends-off-ungated|likely 340, fan-unmatched|heuristic 33, temp-ungated|likely 20, off-looks-like-state|heuristic 9, off-integrity|heuristic 8, off-like-state|heuristic 6, temp-unmatched|heuristic 6, mode-ungated|likely 3
+
+## Frames outside the state (stage `augment`)
+
+Some protocols send a setting as a frame of its own, so captured state tables lack it. `acpipe/augment.py` recognises the protocol family from a code set's own frames and adds those frames in the code set's own timings: a separate swing (one absolute frame per swing option, shown as the swing selector) or a stateless swing key (the unit only toggles; shown as a key). The code sets keep their hash and ref. LG 28-bit family (the louvre is not in its state word):
+
+| code set (brand entry) | primary source | timing | added | evidence |
+|---|---|---|---|---|
+| LG AC 1 | smartir codes/climate/1066.json | LG2 | separate swing: off, on, top, high, mid high, middle, low, bottom | **not validated** |
+| LG AC 2 | smartir codes/climate/1060.json | LG | swing key 0x8810001 | captured |
+| LG AC 3 | smartir codes/climate/1063.json | LG2 | separate swing: off, on, top, high, mid high, middle, low, bottom | **not validated** |
+| LG AC 4 | smartir codes/climate/1062.json | LG | swing key 0x8810001 | captured |
+| LG AC 5 | smartir codes/climate/1070.json | LG2 | swing key 0x8810001 | captured |
+| LG AC 6 | smartir codes/climate/1065.json | LG2 | swing key 0x8810001 | captured |
+| LG AC 7 | smartir codes/climate/1061.json | LG2 | separate swing: off, on, top, high, mid high, middle, low, bottom | **not validated** |
+| LG AC 8 | smartir codes/climate/1069.json | LG2 | swing key 0x8810001 | captured |
+| LG AC 10 | smartir codes/climate/1068.json | LG2 | swing key 0x8810001 | captured |
+| LG AC 11 | smartir codes/climate/1064.json | LG | swing key 0x8810001 | captured |
+| LG AC 13, Jinxing AC 2 | irext new_ac_3577 | LG | swing key 0x8810001 | captured |
+| LG AC 14, Gaoshida AC 2, Jinxing AC 3 ... | irext new_ac_3532 | LG | swing key 0x8810001 | captured |
+| Friedrich AC 1 | smartir_lit codes/climate/3500.json | LG2 | swing key 0x8813004 | captured |
+
+Captured swing keys of LG 28-bit button remotes in this library (a key word is only added to a dialect that has one): dialect 0x880: 0x8810001 (flipper_irdb ACs/LG/LG_LP1419IVSM.ir); dialect 0x884: 0x8813004 (flipper_irdb ACs/Friedrich/Friedrich_AKB73756214.ir). IRext's own LG binaries send 0x8810001 for their swing key as well (`python3 -I tools/pipeline/ac-gen/swingkeys.py`).
+
+**Not validated against a capture**: the absolute swing words (0x8813149 swing, 0x881315A stop, 0x8813048 to 0x881309D six vane heights) of 3 code sets (LG AC 1, LG AC 3, LG AC 7). They are chosen by the reference implementation's own rule (IRremoteESP8266 v2.9.0, ir_LG: a state word with bit 0x80 belongs to the AKB74955603 remotes, which send these words) and each word passes the protocol's checksum. The reference took them from captures of a real AKB74955603 remote, whose owner confirmed the unit following them (its issue 1513), but no capture in the bundled sources contains one and they were not tried on a unit for this build. Generated with reference to IRremoteESP8266 v2.9.0 (LGPL-2.1); no code copied.
+
+Still without a swing (another protocol, and no swing in the captured states): LG AC 9 (smartir codes/climate/1083.json, 532-entry frames).
 
 ## All brands
 

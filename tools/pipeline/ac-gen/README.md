@@ -46,6 +46,7 @@ and `fetch.py` brings them back.
 | `validate.py` | bit-level comparison of captures with decoded tables |
 | `timingcheck.py` | frame structure (repeats, header, inter-section gaps) vs captures |
 | `protorules.py`, `speccheck.py` | published checksum / inverted-pair rules per protocol family |
+| `swingkeys.py` | prints the words IRext's LG 28-bit binaries send for their swing keys (evidence for the AC pipeline's `augment` stage; writes nothing) |
 | `gen_protocols.py` | stretch: own generators for protocol families, validated against captures |
 | `report.py` | `out/REPORT.md` |
 | `NOTICE` | MIT notice of IRext (port) and references of the generators |

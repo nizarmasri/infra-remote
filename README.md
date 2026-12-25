@@ -54,7 +54,7 @@ Every remote is laid out from the keys its code set really has, on the same thre
   <img src="docs/screenshots/ac-light.png" width="24%" alt="Air conditioner remote, light theme">
 </p>
 
-An AC remote does not send "temperature up". It sends the complete state: mode, temperature, fan and swing together. Infra keeps that state per remote, shows it as one large readout, and only offers the combinations your unit's code set supports.
+An AC remote does not send "temperature up". It sends the complete state: mode, temperature, fan and swing together. Infra keeps that state per remote, shows it as one large readout, and only offers the combinations your unit's code set supports. Where the original remote sends the swing as a command of its own, as LG's do, so does Infra: a swing and vane-height selector, or a Swing key on the units that only toggle.
 
 ## Adding a device
 
@@ -97,7 +97,7 @@ Infra is **pre-release**.
 - Built and tested on Android emulators, with more than 350 automated tests covering the protocol encoders, the send engine, the library readers, the pairing flow and layout of every bundled remote.
 - Verified on a POCO X8 Pro Max down to the IR driver: one transmission per key press, hold-to-repeat on the protocol's own 108 ms rhythm, correct carrier, and a cold start of about 0.14 s ([measurements](docs/research/poco-x8-pro-max-ir-measurements.md)).
 - Codes come from community databases. They are cross-checked between sources, but they have not been tried against every appliance. If a remote does not work for your device, the pairing step lets you try the next one.
-- A signed APK will be attached to the first release.
+- Signed APKs are attached to the [releases](https://github.com/nizarmasri/infra-remote/releases).
 
 **Requirements:** an Android 7.0+ phone with a built-in infrared emitter (common on Xiaomi, Redmi and POCO phones, and some Huawei, Honor, OnePlus, Vivo and older Samsung and LG models). On a phone without one, the app opens and can be browsed, but cannot send anything.
 
