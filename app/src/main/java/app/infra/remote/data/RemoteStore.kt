@@ -1,6 +1,7 @@
 package app.infra.remote.data
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.infra.core.DeviceCategory
@@ -78,6 +79,22 @@ interface RemoteStore {
     /** Replaces the code set of an existing remote ("Test buttons again"). Keeps name, order, UI state. */
     fun replaceCodeset(id: String, codesetRef: String, codesetTitle: String, snapshot: ByteArray)
 
+    /**
+     * Counts replaced snapshots (Compose state). A remembered [definition] must be keyed on it as well as on the
+     * remote's ref: [renewSnapshot] changes what a remote can do without changing its ref.
+     */
+    val snapshotEpoch: Int get() = 0
+
+    /** The stored snapshot bytes of a remote, or null. May read a file: call it off the main thread (safe from any thread). */
+    fun snapshotBytes(id: String): ByteArray? = null
+
+    /**
+     * Replaces the snapshot of a remote that still uses [codesetRef] with the library's current bytes for that same
+     * code set ([SnapshotRefresh]). Everything else about the remote is kept. Returns false when the remote is gone
+     * or uses another code set by now.
+     */
+    fun renewSnapshot(id: String, codesetRef: String, snapshot: ByteArray): Boolean = false
+
     /** New order: [ids] lists every remote id once. */
     fun reorder(ids: List<String>)
 
@@ -125,6 +142,7 @@ class FileRemoteStore(
     @Volatile private var unknownEntries: List<String> = emptyList()
     private val definitions = HashMap<String, RemoteDefinition>()
     private val failed = HashSet<String>()
+    private var epoch by mutableIntStateOf(0)
 
     /** Called after every change (main thread), e.g. to refresh launcher shortcuts. */
     var onChanged: ((List<SavedRemote>) -> Unit)? = null
@@ -177,10 +195,26 @@ class FileRemoteStore(
 
     override fun replaceCodeset(id: String, codesetRef: String, codesetTitle: String, snapshot: ByteArray) {
         if (get(id) == null) return
+        putSnapshot(id, snapshot)
+        update(id) { it.copy(codesetRef = codesetRef, codesetTitle = codesetTitle) }
+    }
+
+    override val snapshotEpoch: Int get() = epoch
+
+    override fun snapshotBytes(id: String): ByteArray? = pendingSnapshots[id] ?: dir?.let { readOrNull(snapFile(id)) }
+
+    override fun renewSnapshot(id: String, codesetRef: String, snapshot: ByteArray): Boolean {
+        if (get(id)?.codesetRef != codesetRef) return false
+        putSnapshot(id, snapshot)
+        return true
+    }
+
+    /** New snapshot bytes for an existing remote: the cached definition goes, readers of [snapshotEpoch] recompose. */
+    private fun putSnapshot(id: String, snapshot: ByteArray) {
         definitions.remove(id); failed.remove(id)
         pendingSnapshots[id] = snapshot
         writeSnapshot(id, snapshot)
-        update(id) { it.copy(codesetRef = codesetRef, codesetTitle = codesetTitle) }
+        epoch++
     }
 
     override fun reorder(ids: List<String>) {

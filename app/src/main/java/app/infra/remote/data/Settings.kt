@@ -23,6 +23,14 @@ interface Settings {
     var remotesHintSeen: Boolean
         get() = true
         set(_) {}
+
+    /**
+     * The install (its last update time) whose library the saved remotes were last renewed from
+     * ([SnapshotRefresh]); 0 = never. Not Compose state: read and written by the refresh only.
+     */
+    var snapshotsRenewedFor: Long
+        get() = 0L
+        set(_) {}
 }
 
 /** [Settings] in SharedPreferences ("settings"). */
@@ -58,7 +66,12 @@ class PrefsSettings(context: Context) : Settings {
             hintSeenState = v; prefs.edit().putBoolean(K_HINT_SEEN, v).apply()
         }
 
+    override var snapshotsRenewedFor: Long
+        get() = prefs.getLong(K_RENEWED, 0L)
+        set(v) { prefs.edit().putLong(K_RENEWED, v).apply() }
+
     private companion object {
+        const val K_RENEWED = "snapshots_renewed_for"
         const val K_HAPTICS = "haptics"
         const val K_THEME = "theme"
         const val K_UNIT = "temp_unit"

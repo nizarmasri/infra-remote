@@ -362,6 +362,7 @@ def run():
     L.append("")
     # --- audit corrections
     L.extend(_audit_section(stats, sets, brands))
+    L.extend(_augment_section(sets))
     # --- all brands
     L.append("## All brands")
     L.append("")
@@ -392,6 +393,15 @@ def run():
         elif m.get("generatedWith"):
             A.append("- **credit** (courtesy, not legally required for generated data): %s" % m["generatedWith"])
         A.append("")
+    aug_path = os.path.join(WORK, "augment.json")
+    if os.path.exists(aug_path) and any(c["rule"] == "absolute" for c in load_json(aug_path)["codesets"]):
+        A.append("## LG louvre commands (pipeline stage `augment`)")
+        A.append("")
+        A.append("- the swing frames added to LG 28-bit code sets are written by `tools/pipeline/ac/acpipe/augment.py` "
+                 "in each code set's own timings")
+        A.append("- **credit** (courtesy, not legally required for generated data): Generated with reference to "
+                 "IRremoteESP8266 v2.9.0 (LGPL-2.1); no code copied (tools/pipeline/ac/acpipe/augment.py)")
+        A.append("")
     A.append("## Licence classes")
     A.append("")
     A.append("- **permissive**: explicit licence that allows bundling (MIT, CC0); show the notice.")
@@ -408,6 +418,53 @@ def run():
     A.append("```")
     atomic_write_bytes(os.path.join(OUT, "ATTRIBUTION.md"), ("\n".join(A) + "\n").encode("utf-8"))
     log("report: out/REPORT.md, out/ATTRIBUTION.md")
+
+
+def _augment_section(sets):
+    """Frames added outside the states by the `augment` stage, with the evidence for each rule."""
+    L = ["## Frames outside the state (stage `augment`)", ""]
+    path = os.path.join(WORK, "augment.json")
+    if not os.path.exists(path):
+        return L + ["(augment stage not run)", ""]
+    a = load_json(path)
+    L.append("Some protocols send a setting as a frame of its own, so captured state tables lack it. "
+             "`acpipe/augment.py` recognises the protocol family from a code set's own frames and adds those frames "
+             "in the code set's own timings: a separate swing (one absolute frame per swing option, shown as the "
+             "swing selector) or a stateless swing key (the unit only toggles; shown as a key). The code sets keep "
+             "their hash and ref. LG 28-bit family (the louvre is not in its state word):")
+    L.append("")
+    rows = []
+    for c in a["codesets"]:
+        what = {"absolute": "separate swing: " + ", ".join(c.get("words", {})),
+                "swing-key": "swing key " + c.get("words", {}).get("SWING", ""),
+                "none": "nothing"}.get(c["rule"], c["rule"])
+        rows.append([", ".join(c["entries"][:3]) + (" ..." if len(c["entries"]) > 3 else ""), c["source"], c["timing"],
+                     what, "**not validated**" if c.get("unvalidated") else ("captured" if c["rule"] == "swing-key" else "")])
+    L.append(_table(rows, ["code set (brand entry)", "primary source", "timing", "added", "evidence"]))
+    L.append("")
+    cap = "; ".join("dialect %s: %s" % (d, ", ".join("%s (%s)" % (w, ", ".join(refs)) for w, refs in sorted(ws.items())))
+                    for d, ws in sorted(a["captured"].items()))
+    L.append("Captured swing keys of LG 28-bit button remotes in this library (a key word is only added to a "
+             "dialect that has one): %s. IRext's own LG binaries send 0x8810001 for their swing key as well "
+             "(`python3 -I tools/pipeline/ac-gen/swingkeys.py`)." % (cap or "none"))
+    unval = [c for c in a["codesets"] if c.get("unvalidated")]
+    if unval:
+        L.append("")
+        L.append("**Not validated against a capture**: the absolute swing words (0x8813149 swing, 0x881315A stop, "
+                 "0x8813048 to 0x881309D six vane heights) of %d code sets (%s). They are chosen by the reference "
+                 "implementation's own rule (IRremoteESP8266 v2.9.0, ir_LG: a state word with bit 0x80 belongs to "
+                 "the AKB74955603 remotes, which send these words) and each word passes the protocol's checksum. "
+                 "The reference took them from captures of a real AKB74955603 remote, whose owner confirmed the "
+                 "unit following them (its issue 1513), but no capture in the bundled sources contains one and "
+                 "they were not tried on a unit for this build. Generated with reference to IRremoteESP8266 "
+                 "v2.9.0 (LGPL-2.1); no code copied." % (
+                     len(unval), ", ".join(c["entries"][0] for c in unval if c["entries"])))
+    if a.get("withoutSwing"):
+        L.append("")
+        L.append("Still without a swing (another protocol, and no swing in the captured states): %s." % "; ".join(
+            "%s (%s, %d-entry frames)" % (w["entry"], w["source"], w["frameEntries"]) for w in a["withoutSwing"]))
+    L.append("")
+    return L
 
 
 def _audit_section(stats, sets, brands):

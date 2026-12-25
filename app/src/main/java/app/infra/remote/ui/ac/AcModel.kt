@@ -4,7 +4,9 @@ import app.infra.core.AcMode
 import app.infra.core.AcRemote
 import app.infra.core.AcState
 import app.infra.core.IrCommand
+import app.infra.core.Keys
 import app.infra.core.RawCommand
+import app.infra.core.RemoteButton
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -80,6 +82,9 @@ data class AcView(
  *   disabled (0.23% of options on the real pack, see AcRealPackTest).
  * - **Missing cells.** Temperature steps go to the next temperature that exists and changes the
  *   frame (a gap is skipped, never bounced back from), and limits are per mode.
+ * - **Separate swing.** A remote whose swing is a frame of its own ([AcRemote.swingCommand], LG) has
+ *   the same state frame for every swing. Its cells are told apart by the swing as well ([separateSwing]),
+ *   so the swing row is live in every mode; [swingCommand] is what a swing change sends.
  */
 class AcModel(val remote: AcRemote) {
 
@@ -102,6 +107,23 @@ class AcModel(val remote: AcRemote) {
     }
 
     val swingKind: SwingKind = classifySwing(remote.swings)
+
+    /**
+     * True when the swing is sent as a frame of its own instead of travelling in the state frame: every swing option
+     * has an [AcRemote.swingCommand]. The state frames of such a remote do not depend on the swing.
+     */
+    val separateSwing: Boolean = remote.swings.size >= 2 && remote.swings.all { token ->
+        try { remote.swingCommand(token) != null } catch (_: RuntimeException) { false }
+    }
+
+    /** The swing a unit is in when nothing was chosen: "off", else the first option ("" without options). */
+    val restingSwing: String = swingList[defaultSwingIndex()]
+
+    /**
+     * The remote's stateless swing keys ([AcRemote.keys] with the canonical swing id): keys that only toggle or step
+     * the louvre on the unit. Drawn in the swing group as plain keys; each press is sent as it is.
+     */
+    val swingKeys: List<RemoteButton> = try { remote.keys.filter { it.key == Keys.SWING } } catch (_: RuntimeException) { emptyList() }
 
     /**
      * Hashes of the off frame(s): the off state frame and, unless it is a toggle (same frame for on and
@@ -135,7 +157,7 @@ class AcModel(val remote: AcRemote) {
                 null
             }
             // Guard against table bugs: an "on" cell whose frame is the off frame is no state at all.
-            val h = if (c == null) NONE else hashOf(c).let { if (it in offHashes) NONE else it }
+            val h = if (c == null) NONE else hashOf(c).let { if (it in offHashes) NONE else if (separateSwing) withSwing(it, si) else it }
             cells[i] = h
             return h
         }
@@ -276,6 +298,10 @@ class AcModel(val remote: AcRemote) {
 
     fun command(snapshot: AcSnapshot): IrCommand? =
         remote.commandFor(if (snapshot.power) snapshot.state.copy(power = true) else snapshot.state.copy(power = false))
+
+    /** The separate frame that sets the snapshot's swing; null when the swing travels in the state frame ([command]). */
+    fun swingCommand(snapshot: AcSnapshot): IrCommand? =
+        if (!separateSwing) null else try { remote.swingCommand(snapshot.state.swing) } catch (_: RuntimeException) { null }
 
     // ------------------------------------------------------------------ creation and restore
 
@@ -542,6 +568,22 @@ class AcModel(val remote: AcRemote) {
             }
             return if (h == UNKNOWN || h == NONE) h + 2 else h
         }
+
+        /** A state frame's hash told apart by the swing option, for remotes that send the swing separately. */
+        private fun withSwing(h: Long, swingIndex: Int): Long {
+            val m = (h xor (swingIndex + 1L) * -0x61c8864680b583ebL) * 0x100000001b3L
+            return if (m == UNKNOWN || m == NONE) m + 2 else m
+        }
+
+        /** Silence between a state frame and the separate swing frame sent with it ([join]). */
+        const val SEPARATE_GAP_US = 150_000
+
+        /**
+         * [first] then [second] as one command ([SEPARATE_GAP_US] apart), for a change that needs a state frame and a
+         * separate swing frame. Falls back to [first] alone when they cannot be one pattern.
+         */
+        fun join(first: IrCommand, second: IrCommand): IrCommand =
+            (first as? RawCommand)?.let { a -> (second as? RawCommand)?.let { b -> a.followedBy(b, SEPARATE_GAP_US) } } ?: first
 
         private fun round2(v: Float): Float = (v * 100f).roundToInt() / 100f
 

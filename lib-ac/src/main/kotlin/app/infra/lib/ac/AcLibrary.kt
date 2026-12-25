@@ -231,8 +231,13 @@ class AcLibrary(pack: ByteBuffer) : IrLibrary {
  * u32 LE crc32 of the payload, varint payload length, payload = the code set's raw-deflate blob
  * exactly as stored in the pack.
  *  - v1: payload versions 1-2 without a power-on frame;
- *  - v2: same layout; the payload may carry a separate power-on frame (table flags bit 1).
+ *  - v2: same layout; the payload may carry a separate power-on frame (table flags bit 1), and may be
+ *    payload version 3 (a table with frames outside its states: a separate swing, stateless keys).
  * Readers accept every version up to [VERSION]; future versions must keep reading v1 and v2.
+ *
+ * A code set's ref ends in a hash of what it transmits for its states, so a snapshot of the same ref
+ * taken from a later pack holds the same states; it may hold more outside them (the swing frames LG
+ * code sets gained), which is why the app renews saved snapshots from the pack after an update.
  */
 internal object Snapshot {
     const val VERSION = 2

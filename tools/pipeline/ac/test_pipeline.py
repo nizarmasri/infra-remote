@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from acpipe import clean, decoders, normalize, pack  # noqa: E402
+from acpipe import augment, clean, decoders, normalize, pack  # noqa: E402
 from acpipe.util import PACK_PATH, WORK  # noqa: E402
 
 
@@ -355,6 +355,155 @@ class Cleaning(unittest.TestCase):
         self.assertEqual(b.resolve("格力")[0]["slug"], "gree")
 
 
+def lg_table(timing="LG2", fan_codes=(0, 2, 4, 5), prefix=0x880, on=None):
+    """A cleaned LG 28-bit code set as the merge stage writes it: cool 18..30 x the given fan codes."""
+    al = [480, 550, 1600, 3200, 9900, 8500, 4250, 40000]
+    hdr = [3, 4] if timing == "LG2" else [5, 6]
+
+    def sym(word):
+        out = list(hdr)
+        for k in range(28):
+            out += [0, 2] if (word >> (27 - k)) & 1 else [0, 1]
+        return out + [0, 7]
+
+    def word(body):
+        """The 28-bit word of a 12-bit body after the prefix: four data nibbles summed into the last."""
+        v = (prefix << 12) | body
+        return (v << 4) | (sum((v >> k) & 0xF for k in (12, 8, 4, 0)) & 0xF)
+
+    fans = ["f%d" % f for f in fan_codes]
+    cells = [["cool", "f%d" % f, "", float(t), sym(word(0x800 | ((t - 15) << 4) | f))]
+             for f in fan_codes for t in range(18, 31)]
+    cs = {"kind": "table", "carrierHz": 38000, "alphabet": al, "fahrenheit": False, "modes": ["cool"], "fans": fans,
+          "swings": [], "temps": [float(t) for t in range(18, 31)], "step": 1.0, "off": sym(0x88C0051), "cells": cells,
+          "evidence": "captured", "primarySource": "test", "primaryRef": "lg"}
+    if on:
+        cs["on"] = sym(on)
+    return cs, sym
+
+
+def lg_buttons(swing_word, state_prefix=0x880):
+    """A captured LG button remote whose swing key sends `swing_word`."""
+    _, sym = lg_table()
+    state = ((state_prefix << 12) | 0x894) << 4     # a state word of that dialect: 24 degrees, fan 4
+    state |= sum((state >> k) & 0xF for k in (16, 12, 8, 4)) & 0xF
+    return {"kind": "buttons", "carrierHz": 38000, "alphabet": [480, 550, 1600, 3200, 9900, 8500, 4250, 40000],
+            "buttons": [["POWER_OFF", "", sym(0x88C0051)], ["SWING", "", sym(swing_word)], ["TEMP_UP", "", sym(state)]],
+            "evidence": "captured", "primarySource": "test", "primaryRef": "lg-buttons-%X" % swing_word}
+
+
+class Augment(unittest.TestCase):
+    """Stage `augment`: LG's louvre frames, which are not in the state frame."""
+
+    def merged(self, **sets):
+        return {"brands": [{"slug": "lg", "name": "LG", "codesets": list(sets)}], "codesets": dict(sets)}
+
+    def words(self, cs, field):
+        al = cs["alphabet"]
+        return [(x[0], augment.lg_decode([al[i] for i in x[-1]])[0]) for x in cs[field]]
+
+    def test_lg_words(self):
+        for w in [0x88C0051, 0x8810001, 0x8813004] + [w for _, w in augment.LG_SWING_ABSOLUTE]:
+            self.assertTrue(augment.lg_checksum_ok(w), hex(w))
+        self.assertFalse(augment.lg_checksum_ok(0x8810000))
+        self.assertFalse(augment.lg_checksum_ok(0x7710001))
+        self.assertEqual(len({w for _, w in augment.LG_SWING_ABSOLUTE}), 8)
+        _, sym = lg_table()
+        al = [480, 550, 1600, 3200, 9900, 8500, 4250, 40000]
+        self.assertEqual(augment.lg_decode([al[i] for i in sym(0x8813149)]), (0x8813149, "LG2"))
+        self.assertIsNone(augment.lg_decode([al[i] for i in sym(0x8813149)][:-2]))
+
+    def test_swing_key_needs_a_capture_of_the_same_dialect(self):
+        cs, _ = lg_table()
+        m = self.merged(t=cs)
+        recs, cap = augment.apply(m)
+        self.assertEqual(cap, {})
+        self.assertEqual(recs["t"]["rule"], "none")
+        self.assertNotIn("keys", cs)
+        self.assertTrue(m["augmented"])
+        # with a captured remote of the dialect: its swing word, in the table's own timing
+        cs, sym = lg_table(timing="LG")
+        m = self.merged(t=cs, b=lg_buttons(0x8810001))
+        recs, cap = augment.apply(m)
+        self.assertEqual(recs["t"]["rule"], "swing-key")
+        self.assertFalse(recs["t"]["unvalidated"])
+        self.assertEqual(self.words(cs, "keys"), [("SWING", 0x8810001)])
+        self.assertEqual(cs["keys"][0][2][:2], cs["off"][:2])          # the LG header of the table, not LG2
+        self.assertEqual(cs["keys"][0][2], sym(0x8810001))
+        self.assertNotIn("swingSep", cs)
+        self.assertNotIn("augment", m["codesets"]["b"])                # button remotes are evidence only
+
+    def test_five_speed_remotes_get_the_absolute_swing(self):
+        cs, sym = lg_table(fan_codes=(0, 9, 2, 10, 4, 5))
+        before = json.dumps(cs, sort_keys=True)
+        m = self.merged(t=cs)
+        recs, _ = augment.apply(m)
+        self.assertEqual(recs["t"]["rule"], "absolute")
+        self.assertTrue(recs["t"]["unvalidated"])
+        self.assertEqual(self.words(cs, "swingSep"), augment.LG_SWING_ABSOLUTE)
+        self.assertEqual([t for t, _ in cs["swingSep"]], ["off", "on", "top", "high", "mid high", "middle", "low", "bottom"])
+        self.assertNotIn("keys", cs)
+        # nothing the hash covers changed, and no new duration entered the alphabet
+        from acpipe import merge
+        plain = json.loads(before)
+        self.assertEqual(merge.content_hash(dict(plain, sigs=[])), merge.content_hash(dict(cs, sigs=[])))
+        self.assertEqual({k: v for k, v in cs.items() if k not in augment.FIELDS}, plain)
+        # idempotent
+        again = json.dumps(m, sort_keys=True)
+        augment.apply(m)
+        self.assertEqual(json.dumps(m, sort_keys=True), again)
+
+    def test_the_0x884_dialect_takes_its_own_swing_key(self):
+        cs, _ = lg_table()
+        cs["cells"].append(["cool", "f0", "", 31.0, lg_buttons(0, 0x884)["buttons"][2][2]])
+        m = self.merged(t=cs, a=lg_buttons(0x8810001), b=lg_buttons(0x8813004, 0x884))
+        recs, cap = augment.apply(m)
+        self.assertEqual(cap, {0x880: {0x8810001: ["test lg-buttons-8810001"]}, 0x884: {0x8813004: ["test lg-buttons-8813004"]}})
+        self.assertEqual(recs["t"]["dialect"], "0x884")
+        self.assertEqual(self.words(cs, "keys"), [("SWING", 0x8813004)])
+
+    def test_other_tables_are_left_alone(self):
+        # a swing in the state frame; another protocol; an off frame that is not LG's
+        with_swing, _ = lg_table()
+        with_swing["swings"] = ["off", "on"]
+        other = {"kind": "table", "carrierHz": 38000, "alphabet": [560, 1690, 9000, 4500, 40000], "fahrenheit": False,
+                 "modes": ["cool"], "fans": [], "swings": [], "temps": [24.0], "step": 1.0,
+                 "off": [2, 3] + [0, 0] * 28 + [0, 4], "cells": [["cool", "", "", 24.0, [2, 3] + [0, 1] * 28 + [0, 4]]]}
+        wrong_off, sym = lg_table()
+        wrong_off["off"] = sym(0x8810001)
+        m = self.merged(a=with_swing, b=other, c=wrong_off, k=lg_buttons(0x8810001))
+        recs, _ = augment.apply(m)
+        self.assertEqual(recs, {})
+        for cs in m["codesets"].values():
+            self.assertFalse(set(cs) & set(augment.FIELDS))
+
+    def test_payload_carries_the_frames_outside_the_states(self):
+        cs, _ = lg_table(fan_codes=(0, 9, 2, 10, 4, 5))
+        keyed, _ = lg_table()
+        plain, _ = lg_table(timing="LG")
+        m = self.merged(sep=cs, keyed=keyed, plain=plain, b=lg_buttons(0x8810001))
+        old = {h: pack.encode_payload(m["codesets"][h])[0] for h in ("sep", "keyed", "plain")}
+        augment.apply(m)
+        del m["codesets"]["plain"]["keys"]   # a table of the family the stage added nothing to
+        import zlib
+        for h, version, flags in (("sep", 3, 4), ("keyed", 3, 8), ("plain", 2, 0)):
+            comp, _, nframes = pack.encode_payload(m["codesets"][h])
+            raw = zlib.decompress(comp, -15)
+            self.assertEqual(raw[0], version, h)
+            if version == 2:
+                self.assertEqual(comp, old[h], "a code set without such frames packs as before")
+            else:
+                self.assertEqual(nframes, pack.encode_payload(dict(m["codesets"][h], swingSep=None, keys=None))[2] + (8 if h == "sep" else 1))
+        self.assertEqual(pack.frame_digest(m["codesets"]["sep"])[0], pack.frame_digest(dict(m["codesets"]["sep"], swingSep=None))[0] + 8)
+        # a toggle is not a swing option: two options may not share a frame
+        bad = dict(m["codesets"]["sep"])
+        bad["swingSep"] = [["off", bad["swingSep"][0][1]], ["on", bad["swingSep"][0][1]]]
+        with self.assertRaises(ValueError):
+            pack.encode_payload(bad)
+        with self.assertRaises(ValueError):
+            pack.encode_payload(dict(m["codesets"]["sep"], swings=["off", "on"]))
+
+
 def _bytes_lsb(frame):
     """Pulse-distance bytes (LSB first) of the data bits after the first header."""
     p = clean.bit_params(frame)
@@ -445,6 +594,38 @@ class Data(unittest.TestCase):
         self.assertGreater(n_checked, 300)
         capped = [cs for cs in sets.values() if cs.get("capped")]
         self.assertTrue(capped and all(cs["evidence"] != "captured" for cs in capped))
+
+    @unittest.skipUnless(os.path.exists(os.path.join(WORK, "merged.json")), "no merged data")
+    def test_lg_code_sets_have_their_louvre_frames(self):
+        """Every stateful LG 28-bit code set got a separate swing or a swing key (stage `augment`), each frame
+        decodes as the word the rule names, and none of it entered the hash that makes the ref."""
+        from acpipe import merge
+        with open(os.path.join(WORK, "merged.json")) as f:
+            merged = json.load(f)
+        self.assertTrue(merged.get("augmented"), "run build.py augment")
+        sets = merged["codesets"]
+        lg = next(b for b in merged["brands"] if b["slug"] == "lg")
+        family = [h for h, cs in sets.items() if cs["kind"] == "table" and augment.Lg28(cs).is_table_family(cs)]
+        self.assertGreaterEqual(len(family), 12)
+        for h in family:
+            cs = sets[h]
+            al = cs["alphabet"]
+            self.assertEqual(cs["swings"], [], h)
+            self.assertTrue(bool(cs.get("swingSep")) != bool(cs.get("keys")), h)
+            for x in (cs.get("swingSep") or []) + (cs.get("keys") or []):
+                self.assertEqual(len(x[-1]), 60)
+                self.assertTrue(max(x[-1]) < len(al))
+                w, timing = augment.lg_decode([al[i] for i in x[-1]])
+                self.assertTrue(augment.lg_checksum_ok(w))
+                self.assertEqual(timing, cs["augment"]["timing"])
+            if cs.get("swingSep"):
+                self.assertEqual([(t, augment.lg_decode([al[i] for i in s])[0]) for t, s in cs["swingSep"]],
+                                 augment.LG_SWING_ABSOLUTE, h)
+                self.assertTrue(cs["augment"]["unvalidated"])
+            self.assertEqual(merge.content_hash(dict(cs, sigs=[])), h, "the ref must not move")
+        self.assertTrue(sets[lg["codesets"][0]].get("swingSep"), "LG AC 1")
+        others = [h for h, cs in sets.items() if h not in family and set(cs) & set(augment.FIELDS)]
+        self.assertEqual(others, [])
 
     @unittest.skipUnless(os.path.exists(os.path.join(WORK, "merged.json")), "no merged data")
     def test_pack_is_deterministic_and_refs_unique(self):

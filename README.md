@@ -54,7 +54,7 @@ Every remote is laid out from the keys its code set really has, on the same thre
   <img src="docs/screenshots/ac-light.png" width="24%" alt="Air conditioner remote, light theme">
 </p>
 
-An AC remote does not send "temperature up". It sends the complete state: mode, temperature, fan and swing together. Infra keeps that state per remote, shows it as one large readout, and only offers the combinations your unit's code set supports.
+An AC remote does not send "temperature up". It sends the complete state: mode, temperature, fan and swing together. Infra keeps that state per remote, shows it as one large readout, and only offers the combinations your unit's code set supports. Where the original remote sends the swing as a command of its own, as LG's do, so does Infra: a swing and vane-height selector, or a Swing key on the units that only toggle.
 
 ## Adding a device
 

@@ -8,7 +8,8 @@ import kotlin.random.Random
 /**
  * Invariants of the AC state model, shared by the fixture tests and the real-pack walk:
  *  1. the effective state always has a command (on and off);
- *  2. no dead controls: every enabled option / rocker half leads to a valid state whose frame differs;
+ *  2. no dead controls: every enabled option / rocker half leads to a valid state whose frame differs
+ *     (for a swing sent as a frame of its own: whose swing frame differs, the state frame staying as it is);
  *  3. disabled things never break the state (applying them anyway keeps a valid state).
  */
 object AcChecks {
@@ -58,7 +59,23 @@ object AcChecks {
             if (n.state.swing != o.token) fail("swing ${o.token} enabled but not reached")
             // Fan mode hides the temperature: there an option may take the state nearest the stored temperature.
             if (s.state.mode != AcMode.FAN && n.state.temperature != s.state.temperature) fail("swing ${o.token} moved the temperature")
-            if (model.command(n.copy(power = true)) == cur) fail("swing ${o.token} is a dead control")
+            if (model.separateSwing) {
+                // The swing is a frame of its own: the state frame stays, the swing frame is the option's own.
+                if (model.command(n.copy(power = true)) != cur) fail("separate swing ${o.token} changed the state frame")
+                val own = model.swingCommand(n) ?: fail("separate swing ${o.token} has no frame")
+                if (own == model.swingCommand(s)) fail("swing ${o.token} is a dead control")
+                if (own != model.remote.swingCommand(o.token)) fail("swing ${o.token} sends another option's frame")
+                if (n.state.copy(swing = s.state.swing) != s.state) fail("separate swing ${o.token} changed another setting")
+            } else {
+                if (model.swingCommand(n) != null) fail("a swing frame without a separate swing")
+                if (model.command(n.copy(power = true)) == cur) fail("swing ${o.token} is a dead control")
+            }
+        }
+        if (model.separateSwing) {
+            // Independent of the state: every option is offered in every mode, the current one selected.
+            if (v.swingKind == SwingKind.NONE) fail("separate swing without a swing row")
+            if (v.selectedSwing != s.state.swing) fail("separate swing not selected")
+            if (v.swingKind == SwingKind.SEGMENTS && v.swings.any { !it.enabled }) fail("a separate swing option is disabled")
         }
         if (v.swingVEnabled) {
             val n = model.toggleSwingAxis(s, true)

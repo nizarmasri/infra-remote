@@ -12,7 +12,7 @@ from . import structure
 from .stats import Stats
 from .util import CACHE, WORK, enabled_sources, load_sources, log
 
-ORDER = ["parse", "normalize", "clean", "merge", "audit", "pack", "report"]
+ORDER = ["parse", "normalize", "clean", "merge", "audit", "augment", "pack", "report"]
 
 
 def _dir(name):
@@ -243,6 +243,13 @@ def audit():
         raise SystemExit("audit gate: %d certain findings (first 60 below); fix the data, or waive with a "
                          "reason in tools/pipeline/ac/audit_waivers.json:\n%s" % (len(viol), lines))
     atomic_write_json(path, merged)
+
+
+def augment():
+    """Add the frames a protocol sends outside its state frame (LG's louvre commands) to the merged
+    code sets of that protocol family (acpipe/augment.py). Runs after the audit, which reads states."""
+    from . import augment as augment_mod
+    augment_mod.run()
 
 
 def pack():

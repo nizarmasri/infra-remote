@@ -139,6 +139,26 @@ interface AcRemote : RemoteDefinition {
      * possible and snaps temperature, fan and swing to available values.
      */
     fun nearestValid(state: AcState): AcState
+
+    /**
+     * The swing as a frame of its own. A few protocols (LG's 28-bit one) keep the louvre out of the
+     * state frame: the remote sends a separate short frame when the swing changes. For such a remote
+     * this is the frame that sets [swing], one of [swings], and [commandFor] ignores
+     * [AcState.swing]. Null (the default) when the swing travels in the state frame like every
+     * other setting, or [swing] is not one of [swings].
+     *
+     * These frames are absolute ("swing", "stop", "vane at the top"), never toggles, so sending one
+     * twice is harmless. The UI sends it when the swing changes while the unit is on, and after the
+     * state frame when it switches the unit on with a swing the unit may not have.
+     */
+    fun swingCommand(swing: String): IrCommand? = null
+
+    /**
+     * Keys this remote sends outside its state, with canonical [Keys] ids: commands the unit only
+     * toggles or steps (a swing key that starts and stops the louvre), so no state can be shown for
+     * them and each press is simply sent. Empty for most remotes.
+     */
+    val keys: List<RemoteButton> get() = emptyList()
 }
 
 /**

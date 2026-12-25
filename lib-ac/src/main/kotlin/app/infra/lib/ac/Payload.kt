@@ -12,8 +12,16 @@ import app.infra.core.RemoteDefinition
  * tools/pipeline/ac/acpipe/pack.py) into a remote.
  */
 internal object Payload {
-    /** Payload versions this reader understands (1 = XOR-ed symbol bytes, 2 = bit templates). */
-    const val VERSION = 2
+    /**
+     * Payload versions this reader understands: 1 = XOR-ed symbol bytes, 2 = bit templates, 3 = as 2, and a
+     * table may carry frames sent outside the state (table flags bits 2 and 3: a separate swing frame per swing
+     * option, stateless keys). The pipeline writes 3 only for a code set that has them.
+     */
+    const val VERSION = 3
+    private const val FLAG_FAHRENHEIT = 1
+    private const val FLAG_POWER_ON = 2
+    private const val FLAG_SEPARATE_SWING = 4
+    private const val FLAG_KEYS = 8
     private const val KIND_TABLE = 0
     private const val KIND_BUTTONS = 1
     private val MODES = AcMode.entries
@@ -32,7 +40,7 @@ internal object Payload {
         }
         val frames = if (version == 1) readFrames(r, alphabetSize) else readTemplateFrames(r, alphabetSize)
         return when (kind) {
-            KIND_TABLE -> readTable(r, carrier, alphabet, frames)
+            KIND_TABLE -> readTable(r, version, carrier, alphabet, frames)
             KIND_BUTTONS -> readButtons(r, carrier, alphabet, frames)
             else -> throw AcDataException("unknown payload kind $kind")
         }
@@ -137,8 +145,14 @@ internal object Payload {
         return f
     }
 
-    private fun readTable(r: ByteReader, carrier: Int, alphabet: IntArray, frames: Array<ByteArray>): TableAcRemote {
+    private fun readTable(r: ByteReader, version: Int, carrier: Int, alphabet: IntArray, frames: Array<ByteArray>): TableAcRemote {
         val flags = r.u8()
+        // Versions 1 and 2 only define bits 0 and 1 (and never set the others).
+        if (version >= 3 && flags and (FLAG_FAHRENHEIT or FLAG_POWER_ON or FLAG_SEPARATE_SWING or FLAG_KEYS).inv() != 0) {
+            throw AcDataException("unknown table flags $flags")
+        }
+        val separateSwing = version >= 3 && flags and FLAG_SEPARATE_SWING != 0
+        val hasKeys = version >= 3 && flags and FLAG_KEYS != 0
         val step2 = r.u8()
         if (step2 !in 1..8) throw AcDataException("bad temperature step")
         val tempCount = r.varint()
@@ -155,8 +169,11 @@ internal object Payload {
         if (modes.toSet().size != modes.size) throw AcDataException("duplicate mode")
         val fans = List(r.varint().also { if (it > 64) throw AcDataException("bad fan count") }) { r.string() }
         val swings = List(r.varint().also { if (it > 64) throw AcDataException("bad swing count") }) { r.string() }
+        if (separateSwing && (swings.size < 2 || swings.toSet().size != swings.size)) {
+            throw AcDataException("separate swing needs at least two distinct options")
+        }
         val off = readFrameIndex(r, frames.size)
-        val powerOn = if (flags and 2 != 0) readFrameIndex(r, frames.size) else -1
+        val powerOn = if (flags and FLAG_POWER_ON != 0) readFrameIndex(r, frames.size) else -1
         val axes = IntArray(modeCount)
         val grids = Array(modeCount) { m ->
             val a = r.u8()
@@ -164,6 +181,8 @@ internal object Payload {
             if ((a and 1 != 0 && fans.isEmpty()) || (a and 2 != 0 && swings.isEmpty()) || (a and 4 != 0 && tempCount == 0)) {
                 throw AcDataException("axis without values")
             }
+            // A swing that is its own frame is never also an axis of the state grid.
+            if (a and 2 != 0 && separateSwing) throw AcDataException("swing both separate and in the state")
             axes[m] = a
             val size = (if (a and 1 != 0) fans.size else 1) * (if (a and 2 != 0) swings.size else 1) *
                 (if (a and 4 != 0) tempCount else 1)
@@ -173,24 +192,33 @@ internal object Payload {
                 v
             }
         }
+        val swingFrames = if (separateSwing) IntArray(swings.size) { readFrameIndex(r, frames.size) } else null
+        if (swingFrames != null && swingFrames.toSet().size != swingFrames.size) {
+            // Each option must be its own absolute command: one frame for two options would be a toggle.
+            throw AcDataException("two swing options share a frame")
+        }
+        val keys = if (hasKeys) readKeys(r, carrier, alphabet, frames) else emptyList()
         return TableAcRemote(
-            carrierHz = carrier, alphabet = alphabet, frames = frames, fahrenheit = flags and 1 != 0,
+            carrierHz = carrier, alphabet = alphabet, frames = frames, fahrenheit = flags and FLAG_FAHRENHEIT != 0,
             step2 = step2, temps2 = temps2, modes = modes, fans = fans, swings = swings, offFrame = off,
-            axes = axes, grids = grids, powerOnFrame = powerOn,
+            axes = axes, grids = grids, powerOnFrame = powerOn, swingFrames = swingFrames, keys = keys,
         )
     }
 
-    private fun readButtons(r: ByteReader, carrier: Int, alphabet: IntArray, frames: Array<ByteArray>): ButtonRemote {
+    /** Keys of a button remote, or the stateless keys of a table: string key, string label, frame. */
+    private fun readKeys(r: ByteReader, carrier: Int, alphabet: IntArray, frames: Array<ByteArray>): List<RemoteButton> {
         val n = r.varint()
         if (n !in 1..1000) throw AcDataException("bad button count")
-        val buttons = List(n) {
+        return List(n) {
             val key = r.string()
             val label = r.string()
             val f = readFrameIndex(r, frames.size)
             RemoteButton(key, label.ifEmpty { Keys.label(key) ?: key }, RawCommand(carrier, expand(alphabet, frames[f]), null))
         }
-        return ButtonRemote(buttons)
     }
+
+    private fun readButtons(r: ByteReader, carrier: Int, alphabet: IntArray, frames: Array<ByteArray>): ButtonRemote =
+        ButtonRemote(readKeys(r, carrier, alphabet, frames))
 
     fun expand(alphabet: IntArray, frame: ByteArray): IntArray =
         IntArray(frame.size) { alphabet[frame[it].toInt() and 0xFF] }

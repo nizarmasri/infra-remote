@@ -63,6 +63,29 @@ class RawCommand(val carrierHz: Int, val first: IntArray, val repeat: IntArray? 
         31 * (31 * carrierHz + first.contentHashCode()) + (repeat?.contentHashCode() ?: 0)
 
     override fun toString(): String = "Raw(${carrierHz}Hz, ${first.size} first, ${repeat?.size ?: 0} repeat)"
+
+    /**
+     * This frame, [gapUs] of silence, then [next], as one pattern: for remotes that need two frames
+     * for one change (a state frame and a separate swing frame). Null when the two cannot be one
+     * pattern: different carriers, a repeating command, or longer than [maxUs] in total (Android
+     * rejects patterns over two seconds).
+     */
+    fun followedBy(next: RawCommand, gapUs: Int, maxUs: Long = MAX_PATTERN_US): RawCommand? {
+        if (carrierHz != next.carrierHz || repeat != null || next.repeat != null) return null
+        if (first.isEmpty() || first.size % 2 != 0 || next.first.isEmpty() || gapUs <= 0) return null
+        val total = first.sumOf { it.toLong() } - first.last() + gapUs + next.first.sumOf { it.toLong() }
+        if (total > maxUs) return null
+        val out = IntArray(first.size + next.first.size)
+        first.copyInto(out)
+        out[first.size - 1] = gapUs
+        next.first.copyInto(out, first.size)
+        return RawCommand(carrierHz, out, null)
+    }
+
+    companion object {
+        /** Longest pattern handed to the emitter as one command. */
+        const val MAX_PATTERN_US = 1_900_000L
+    }
 }
 
 /**

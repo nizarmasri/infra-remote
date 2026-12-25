@@ -390,7 +390,7 @@ States used throughout: **default**, **pressed** (finger down), **held** (presse
 ### 4.12 AC selectors
 - **Mode** (stacked segments): equal-width segments in one row, gap 6, height 64, fully round; glyph 22dp above label (12/14, 600). Selected: `--c-selected` fill, `--c-on-selected` content. Up to 6 modes in the row; extra mode-like functions go to the AC extras row.
 - **Fan** (text segments): equal widths, height 48, gap 6, label `key` type. 2 to 5 options: one row. 6 to 10 options: two rows of `ceil(n/2)`. More than 10: one horizontally scrolling row of 48-tall chips (rare).
-- **Swing**: independent vertical/horizontal swing → toggle chips ("Up-down" + `ic_swing_vertical`, "Side to side" + `ic_swing_horizontal`); single on/off swing → one toggle chip "Swing"; positional swing (Off, Auto, 1–5) → text segments with the fan rules.
+- **Swing**: independent vertical/horizontal swing → toggle chips ("Up-down" + `ic_swing_vertical`, "Side to side" + `ic_swing_horizontal`); single on/off swing → one toggle chip "Swing"; positional swing (Off, Auto, 1–5) → text segments with the fan rules. A swing the remote sends as a command of its own (LG: Off, Swing, six vane heights) looks the same and is offered in every mode. A swing key the unit only toggles (no state to show) → a labelled key (4.3, 48 tall, `ic_swing_vertical` + "Swing") under the SWING label, sent on every press like any key.
 - **Extras** (only if present: Turbo, Quiet, Sleep, Eco, Light, Clean, Timer): one wrap row of toggle chips under SWING with label EXTRAS; if more than 4, show 3 + a "More" chip opening the AC more sheet.
 - Each selector has a `micro` label (MODE, FAN, SWING, EXTRAS) 4dp in from the left, 8dp above. A selector the device lacks is removed with its label.
 - Radio semantics (one choice) for mode/fan/positional swing; toggle semantics for swing chips and extras.
@@ -522,7 +522,7 @@ MUTE sits in the rail centre for every type that has it. Labels for unknown keys
 ### 5.9 AC remote (stateful) layout
 Bottom up: bottom row (power 72 + temperature rocker, gap 16) · 32 · SWING · 20 · FAN · 20 · MODE · 20 · EXTRAS (if any, above MODE) · readout block (fills the remaining height, content vertically centred, left-aligned at margin + 2). See `ac-dark.png`, `ac-off-dark.png`.
 State per remote: power, mode, temperature, fan, swing(s), extras; persisted locally; restored on open. Defaults for a new AC remote: on = false, mode Cool (or the first supported), 24 °C (clamped), fan Auto (or first), swing off.
-While off: controls remain adjustable and preview the next "on", but do not transmit (4.11 caption). Pressing power sends the full current state with power on.
+While off: controls remain adjustable and preview the next "on", but do not transmit (4.11 caption). Pressing power sends the full current state with power on. A swing sent as a command of its own follows the state after 150 ms when switching on (unless it is Off and was not changed), and goes out alone when only the swing changes. A stateless swing key always transmits.
 
 ### 5.10 AC simple fallback (fixed buttons)
 For AC entries that only expose fixed commands (e.g., Off, Cool high, Cool low, Heat high, Heat low, Dry, Fan only).

@@ -164,6 +164,10 @@ label.
    listed under every brand that names it, with the union of model names;
 4. order each brand's code sets most likely first: evidence (`captured` > `decoded` > `generated`
    unless the latter is clearly richer), model names behind it, completeness, quality;
-5. pack into `app/src/main/assets/irdb/ac.pack`.
+5. augment: add the frames a protocol sends outside its state frame. LG's 28-bit protocol keeps the
+   louvre out of the state word, so tables of that family (recognised from their own frames, whatever
+   the brand) get a separate swing or a swing key, written in the table's own timings
+   (`acpipe/augment.py`; nothing to put in a hand-off table for it: list no swing for such a remote);
+6. pack into `app/src/main/assets/irdb/ac.pack`.
 
 Check a hand-off without building the pack: `python3 -I tools/pipeline/ac/build.py check-extra`.

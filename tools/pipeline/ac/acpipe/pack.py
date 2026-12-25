@@ -21,7 +21,8 @@ Pack format v1 (little-endian; the reader is lib-ac's AcPack.kt):
   Entry (24): u32 ref, u32 models ("\n"-joined), u32 blobIndex, u16 brandIndex, u16 ordinal,
               u16 keyCount, u8 flags (bit 0 = stateful), u8 reserved, u32 reserved
   Blob: raw deflate (java.util.zip.Inflater(nowrap = true)) of a code-set payload:
-    u8 payloadVersion = 2, u8 kind (0 = state table, 1 = buttons), varint carrierHz,
+    u8 payloadVersion (2; 3 for a state table with flags bit 2 or 3), u8 kind (0 = state table,
+    1 = buttons), varint carrierHz,
     varint alphabetSize, alphabetSize x varint duration_us,
     varint pairCount, pairCount x (u8 markSymbol, u8 spaceSymbol)   (symbols index the alphabet)
     varint zeroPair + 1, varint onePair + 1                            (0 = none)
@@ -30,13 +31,18 @@ Pack format v1 (little-endian; the reader is lib-ac's AcPack.kt):
     varint frameCount, per frame: varint template, varint back
     then per frame ceil(dataBits / 8) bytes of bits (LSB first; 1 = onePair), XOR-ed with the
       bits of frame k - back when back > 0 (that frame has the same template)
-    kind 0: u8 flags (bit 0 = Fahrenheit, bit 1 = has a power-on frame), u8 step x 2, varint tempCount, tempCount x zigzag
+    kind 0: u8 flags (bit 0 = Fahrenheit, bit 1 = has a power-on frame, bit 2 = the swing is sent
+            as a frame of its own, bit 3 = has stateless keys), u8 step x 2, varint tempCount, tempCount x zigzag
             varint (temp x 2) ascending, u8 modeCount, modeCount x u8 AcMode ordinal,
             varint fanCount + strings, varint swingCount + strings, varint offFrame,
             [varint powerOnFrame if flags bit 1: the remote's separate power-on / power-key frame],
             per mode: u8 axes (bit 0 fan, bit 1 swing, bit 2 temperature), then the grid
             (fan-major, then swing, then temperature; an absent axis has size 1) of
             varint (frame index + 1), 0 = no such state.
+            [if flags bit 2: swingCount x varint frame, the frame that sets each swing option (absolute
+             commands, all different); no mode then has the swing axis: the state frames ignore the swing]
+            [if flags bit 3: varint keyCount, per key: string key, string label, varint frame]
+            (bits 2 and 3 come from the `augment` stage: code-set fields `swingSep` and `keys`).
     kind 1: varint buttonCount, per button: string key, string label, varint frame.
     strings in payloads: varint byte length + UTF-8.
 """
@@ -48,7 +54,8 @@ import zlib
 
 from .util import FIXTURE_PATH, OUT, PACK_PATH, WORK, atomic_write_bytes, atomic_write_json, log
 
-PAYLOAD_VERSION = 2
+PAYLOAD_VERSION = 2          # every code set without frames outside its state: bytes as before
+PAYLOAD_VERSION_OUTSIDE = 3  # a state table with a separate swing (flags bit 2) or keys (bit 3)
 MODE_ORD = {"cool": 0, "heat": 1, "dry": 2, "fan": 3, "auto": 4}  # app.infra.core.AcMode order
 
 
@@ -107,9 +114,18 @@ def encode_payload(cs):
         return index[key]
 
     body = bytearray()
+    version = PAYLOAD_VERSION
     if cs["kind"] == "table":
         off = fid(cs["off"])
         fans, swings, temps, modes = cs["fans"], cs["swings"], cs["temps"], cs["modes"]
+        sep = cs.get("swingSep") or []
+        side_keys = cs.get("keys") or []   # stateless keys of a state table
+        if sep:
+            if swings or len(sep) < 2:
+                raise ValueError("a separate swing needs two or more options and no swing in the states")
+            swings = [t for t, _ in sep]
+        if sep or side_keys:
+            version = PAYLOAD_VERSION_OUTSIDE
         cellmap = {}
         for m, fa, sw, t, sym in cs["cells"]:
             cellmap[(m, fa, sw, t)] = sym
@@ -127,7 +143,12 @@ def encode_payload(cs):
                         grid.append(0 if sym is None else fid(sym) + 1)
             grids.append((has_fan, has_sw, has_t, grid))
         on = fid(cs["on"]) if cs.get("on") else None
-        body.append((1 if cs["fahrenheit"] else 0) | (2 if on is not None else 0))
+        # frames outside the states go last, so the frame numbers of the states stay as they were
+        sep_frames = [fid(sym) for _, sym in sep]
+        if len(set(sep_frames)) != len(sep_frames):
+            raise ValueError("two swing options share a frame (a toggle is a key, not a swing option)")
+        key_rows = [(k, label, fid(sym)) for k, label, sym in side_keys]
+        body.append((1 if cs["fahrenheit"] else 0) | (2 if on is not None else 0) | (4 if sep else 0) | (8 if key_rows else 0))
         body.append(int(round(cs["step"] * 2)))
         body += varint(len(temps))
         for t in temps:
@@ -145,9 +166,17 @@ def encode_payload(cs):
         if on is not None:
             body += varint(on)
         for has_fan, has_sw, has_t, grid in grids:
+            if has_sw and sep:
+                raise ValueError("swing both separate and in the states")
             body.append((1 if has_fan else 0) | (2 if has_sw else 0) | (4 if has_t else 0))
             for g in grid:
                 body += varint(g)
+        for f in sep_frames:
+            body += varint(f)
+        if key_rows:
+            body += varint(len(key_rows))
+            for key, label, f in key_rows:
+                body += pstr(key) + pstr(label) + varint(f)
         nt = max(1, len(temps))
         cands = [1, 2, nt, nt + 1, nt * max(1, len(swings)), nt * max(1, len(fans)), 3, 4]
     else:
@@ -156,7 +185,7 @@ def encode_payload(cs):
         for key, label, f in rows:
             body += pstr(key) + pstr(label) + varint(f)
         cands = [1, 2, 3, 4]
-    head = bytearray([PAYLOAD_VERSION, 0 if cs["kind"] == "table" else 1])
+    head = bytearray([version, 0 if cs["kind"] == "table" else 1])
     head += varint(cs["carrierHz"])
     head += varint(len(alpha))
     for a in alpha:
@@ -323,6 +352,10 @@ def frame_digest(cs):
             frames.add(tuple(symbols_to_us(cs, cs["on"])))
         for c in cs["cells"]:
             frames.add(tuple(symbols_to_us(cs, c[4])))
+        for _, sym in cs.get("swingSep") or []:
+            frames.add(tuple(symbols_to_us(cs, sym)))
+        for _, _, sym in cs.get("keys") or []:
+            frames.add(tuple(symbols_to_us(cs, sym)))
     else:
         for b in cs["buttons"]:
             frames.add(tuple(symbols_to_us(cs, b[2])))
@@ -345,6 +378,10 @@ def _fixture(merged, entries):
         step = max(1, len(hs) // 12)
         for h in hs[::step][:12]:
             wanted[sets[h]["primarySource"] + ":" + sets[h]["primaryRef"]] = h
+    # every code set with frames outside its states (augment stage): few, and the reader must give them exactly
+    for h, cs in sorted(sets.items()):
+        if cs.get("swingSep") or cs.get("keys"):
+            wanted[cs["primarySource"] + ":" + cs["primaryRef"]] = h
     originals = {}
     import glob
     for path in glob.glob(os.path.join(WORK, "norm", "*.jsonl")):
@@ -387,6 +424,10 @@ def _fixture(merged, entries):
                 item["states"].append({"power": True, "mode": c[0], "fan": c[1], "swing": c[2], "temp": c[3],
                                        "frame": symbols_to_us(cs, c[4]),
                                        "original": o if k[3] is not None else None})
+            if cs.get("swingSep"):
+                item["swingSep"] = [{"swing": t, "frame": symbols_to_us(cs, sym)} for t, sym in cs["swingSep"]]
+            if cs.get("keys"):
+                item["keys"] = [{"key": k, "label": label, "frame": symbols_to_us(cs, sym)} for k, label, sym in cs["keys"]]
         else:
             ob = {}
             if orig:
@@ -402,6 +443,9 @@ def _fixture(merged, entries):
 def run():
     with open(os.path.join(WORK, "merged.json"), encoding="utf-8") as f:
         merged = json.load(f)
+    if not merged.get("augmented"):
+        raise SystemExit("pack: work/merged.json has not been through the `augment` stage (LG's swing frames "
+                         "would be missing from the pack); run build.py augment, or build.py build")
     data, entries, stats, sizes = build(merged)
     # guard against shipping a regression: refuse a pack that lost >10 % of its stateful code sets
     prev_meta = os.path.join(WORK, "pack-meta.json")
@@ -431,9 +475,12 @@ def run():
         "transmitRisk": sorted(h for h, cs in sets.items() if cs.get("transmitRisk")),
         "toggles": sorted(h for h, cs in sets.items() if cs["kind"] == "table" and cs.get("on")
                           and cs["on"] == cs["off"]),
+        "separateSwing": sorted(h for h, cs in sets.items() if cs.get("swingSep")),
+        "keyed": sorted(h for h, cs in sets.items() if cs.get("keys")),
     }
     fixture = {"summary": summary, "codesets": _fixture(merged, entries)}
     atomic_write_json(FIXTURE_PATH, fixture)
-    meta = {"summary": {k: v for k, v in summary.items() if k not in ("refs", "digests", "transmitRisk", "toggles")}, "blobSizes": sizes,
+    meta = {"summary": {k: v for k, v in summary.items()
+                        if k not in ("refs", "digests", "transmitRisk", "toggles", "separateSwing", "keyed")}, "blobSizes": sizes,
             "stats": dict(stats)}
     atomic_write_json(os.path.join(WORK, "pack-meta.json"), meta, indent=1)
